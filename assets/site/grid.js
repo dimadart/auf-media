@@ -53,7 +53,7 @@ export function mountGrid(root, data) {
     <nav class="pf-filters" aria-label="Фильтры афиши">
       <a class="pf-all" data-pf-filter="" href="?" >${data.all}</a>
       <button class="pf-toggle" type="button" aria-controls="portfolio-filters" aria-expanded="false">${escapeHtml(data.filterLabel || 'Фильтры')} <span aria-hidden="true">+</span></button>
-      <ul id="portfolio-filters">${data.filters.map(f => `<li><a data-pf-filter="${f.slug}" href="?filter=${f.slug}">${escapeHtml(f.label)}</a></li>`).join('')}</ul>
+      <ul id="portfolio-filters">${data.filters.map(f => `<li><a data-pf-filter="${f.slug}" href="?filter=${f.slug}">${f.icon ? `<img class="pf-ico" src="${escapeHtml(f.icon)}" alt="" width="22" height="22">` : ''}${escapeHtml(f.label)}</a></li>`).join('')}</ul>
     </nav>` : ''}</div><div class="pf-stage"><div class="pf-columns"></div>${data.projects.length ? '' : `<p class="pf-empty">${escapeHtml(data.empty || 'Пока пусто.')}</p>`}</div>
     <div class="pf-pager"><button type="button">Показать ещё</button></div>`;
   const grid = root.querySelector('.pf-columns');

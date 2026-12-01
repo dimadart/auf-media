@@ -3,6 +3,7 @@ import { mountGrid } from './grid.js'
 import { mountFooter } from './footer.js'
 import { rpc, get, shortDate, dayMonth, todayNY } from './config.js'
 
+const ICONS = ['dance', 'listen', 'laugh', 'look', 'eat', 'learn', 'move', 'kids', 'away']
 const statement = 'Следим за всем, что происходит в Нью-Йорке, чтобы ты ничего не пропустил. Вечеринки, концерты, выставки, ужины и поездки за город — только то, куда не стыдно позвать друзей.'
 
 function when(e) {
@@ -37,7 +38,7 @@ async function load() {
     statement,
     all: 'Всё сразу',
     filterLabel: 'Чего хочется',
-    filters: rubrics.map(r => ({label: r.label, slug: r.id, ids: projects.filter(p => p.rubrics.includes(r.id)).map(p => p.slug)})),
+    filters: rubrics.map(r => ({label: r.label, slug: r.id, icon: ICONS.includes(r.id) ? `/assets/site/icons/${r.id}.svg` : '', ids: projects.filter(p => p.rubrics.includes(r.id)).map(p => p.slug)})),
     projects,
     empty: 'Афиша обновляется. Загляни чуть позже — а пока почитай новости.',
   }
