@@ -32,12 +32,16 @@ async function load() {
     caption: e.lead,
     about: e.about,
     link: /^https?:\/\//.test(e.url) ? e.url : '',
+    date: e.date,
+    end_date: e.end_date,
     action: e.action,
   }))
   return {
     statement,
     all: 'Всё сразу',
     filterLabel: 'Чего хочется',
+    dates: true,
+    defaultWhen: 'week',
     filters: rubrics.map(r => ({label: r.label, slug: r.id, icon: ICONS.includes(r.id) ? `/assets/site/icons/${r.id}.svg` : '', ids: projects.filter(p => p.rubrics.includes(r.id)).map(p => p.slug)})),
     projects,
     empty: 'Афиша обновляется. Загляни чуть позже — а пока почитай новости.',

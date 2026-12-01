@@ -1,4 +1,5 @@
 import { openEvent, isEventOpen } from './detail.js';
+import * as When from './when.js';
 
 const batchSize = 30;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -48,13 +49,14 @@ export function mountGrid(root, data) {
     }
   });
   root.classList.add('pf');
-  root.innerHTML = `<div class="pf-intro"><div class="pf-statement"><p><span>${escapeHtml(data.statement)}</span></p>${data.note ? `<p class="pf-note">${escapeHtml(data.note)}</p>` : ''}</div>
+  root.innerHTML = `<div class="pf-intro"><div class="pf-statement"><p><span>${escapeHtml(data.statement)}</span></p>${data.note ? `<p class="pf-note">${escapeHtml(data.note)}</p>` : ''}
+    ${data.dates ? `<div class="pf-whenbar"><span class="pf-when-l">Когда</span><button class="pf-when" type="button" aria-haspopup="dialog" aria-controls="pf-sheet"><span class="pf-when-v"></span> <span aria-hidden="true">▾</span></button></div>` : ''}</div>
     ${data.filters.length ? `
     <nav class="pf-filters" aria-label="Фильтры афиши">
       <a class="pf-all" data-pf-filter="" href="?" >${data.all}</a>
       <button class="pf-toggle" type="button" aria-controls="portfolio-filters" aria-expanded="false">${escapeHtml(data.filterLabel || 'Фильтры')} <span aria-hidden="true">+</span></button>
       <ul id="portfolio-filters">${data.filters.map(f => `<li><a data-pf-filter="${f.slug}" href="?filter=${f.slug}">${f.icon ? `<img class="pf-ico" src="${escapeHtml(f.icon)}" alt="" width="22" height="22">` : ''}${escapeHtml(f.label)}</a></li>`).join('')}</ul>
-    </nav>` : ''}</div><div class="pf-stage"><div class="pf-columns"></div>${data.projects.length ? '' : `<p class="pf-empty">${escapeHtml(data.empty || 'Пока пусто.')}</p>`}</div>
+    </nav>` : ''}</div><div class="pf-stage"><div class="pf-columns"></div><div class="pf-none" hidden><p>На эти даты пока ничего нет.</p><button type="button" data-when="all">Показать все даты</button></div>${data.projects.length ? '' : `<p class="pf-empty">${escapeHtml(data.empty || 'Пока пусто.')}</p>`}</div>
     <div class="pf-pager"><button type="button">Показать ещё</button></div>`;
   const grid = root.querySelector('.pf-columns');
   const pager = root.querySelector('.pf-pager button');
@@ -79,8 +81,70 @@ export function mountGrid(root, data) {
     loaded = end;
     pager.hidden = end >= items.length;
   }
+  const getWhen = () => new URL(location.href).searchParams.get('when') || data.defaultWhen || 'all';
+  let when = data.dates ? getWhen() : 'all';
+  const whenValue = root.querySelector('.pf-when-v');
+  const none = root.querySelector('.pf-none');
+  let sheet = null;
+  function counts() {
+    const c = {};
+    for (const p of data.projects) {
+      if (!p.date && !p.end_date) continue;
+      const d0 = p.date || p.end_date, d1 = p.end_date || p.date;
+      for (const d of When.days(28)) if (d.iso >= d0 && d.iso <= d1) c[d.iso] = (c[d.iso] || 0) + 1;
+    }
+    return c;
+  }
+  function buildSheet() {
+    const c = counts();
+    sheet = document.createElement('div');
+    sheet.className = 'pf-sheet';
+    sheet.id = 'pf-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', 'Когда');
+    sheet.innerHTML = `<div class="pf-sheet-in"><div class="pf-sheet-head"><span>Когда</span><button type="button" data-sheet-close aria-label="Закрыть">×</button></div>
+      <ul class="pf-presets">${When.PRESETS.map(([k, l]) => `<li><button type="button" data-when="${k}" aria-pressed="${when === k}">${l}</button></li>`).join('')}</ul>
+      <p class="pf-sheet-sub">Или выбери день</p>
+      <div class="pf-days">${When.days(28).map(d => `<button type="button" data-when="${d.iso}" aria-pressed="${when === d.iso}" class="${c[d.iso] ? 'has' : 'no'}${d.weekend ? ' we' : ''}"><span class="wd">${d.wd}</span><span class="dn">${d.day}</span><span class="mo">${d.first ? d.mon : ''}</span><i aria-hidden="true"></i></button>`).join('')}</div></div>`;
+    document.body.append(sheet);
+    sheet.addEventListener('click', event => {
+      if (event.target === sheet || event.target.closest('[data-sheet-close]')) return closeSheet();
+      const b = event.target.closest('[data-when]');
+      if (b) { setWhen(b.dataset.when); closeSheet(); }
+    });
+  }
+  function openSheet() {
+    if (!sheet) buildSheet();
+    sheet.querySelectorAll('[data-when]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.when === when)));
+    sheet.classList.add('open');
+    document.documentElement.classList.add('pf-sheet-open');
+    const cur = sheet.querySelector('[aria-pressed="true"]') || sheet.querySelector('[data-when]');
+    cur.focus({preventScroll: true});
+    cur.scrollIntoView({block: 'nearest', inline: 'center'});
+  }
+  function closeSheet() {
+    if (!sheet || !sheet.classList.contains('open')) return;
+    sheet.classList.remove('open');
+    document.documentElement.classList.remove('pf-sheet-open');
+    root.querySelector('.pf-when')?.focus({preventScroll: true});
+  }
+  function setWhen(key) {
+    when = key;
+    const url = new URL(location.href);
+    if (key === (data.defaultWhen || 'all')) url.searchParams.delete('when'); else url.searchParams.set('when', key);
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    applyFilter();
+  }
+  const sheetKeys = event => { if (event.key === 'Escape') closeSheet(); };
+  document.addEventListener('keydown', sheetKeys);
   function applyFilter() {
     items = selected ? selected.ids.map(slug => itemsBySlug.get(slug)).filter(Boolean) : data.projects;
+    if (data.dates) {
+      items = items.filter(p => When.matches(p, when));
+      whenValue.textContent = When.label(when);
+      none.hidden = Boolean(items.length) || !data.projects.length;
+    }
     visible = batchSize;
     for (const link of filterLinks) {
       const url = new URL(location.href);
@@ -116,6 +180,10 @@ export function mountGrid(root, data) {
         applyFilter();
       }
       showFilters(false);
+    } else if (event.target.closest('.pf-when')) {
+      openSheet();
+    } else if (event.target.closest('.pf-none [data-when]')) {
+      setWhen('all');
     } else if (event.target.closest('.pf-toggle')) {
       showFilters(toggle.getAttribute('aria-expanded') !== 'true');
     } else if (event.target.closest('.pf-pager button')) {
