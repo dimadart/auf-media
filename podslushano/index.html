@@ -199,6 +199,29 @@ body { overflow-x: clip; }
   .pd .sec { margin-top: 88px; }
   .pd .sec .h { font-size: 40px; }
 }
+
+/* Карточки по центру */
+.pd-stage { max-width: 680px; margin: 0 auto; }
+.pd .bar { display: block !important; border-top: 0; padding: 0 0 18px; }
+.pd .bar .sortw { margin-bottom: 4px; }
+.pd .row, .pd .nudge { display: grid !important; grid-template-columns: 1fr !important; gap: 14px; }
+.pd .row { margin: 0 0 18px; padding: 26px 26px 18px !important; border: 1px solid #000; border-top: 1px solid #000; background: #fff; }
+.pd .row.strong { border-width: 2px; }
+.pd .side { flex-direction: row !important; align-items: center !important; flex-wrap: wrap; gap: 2px 12px !important; }
+.pd .side .lbl { flex: 1 1 auto !important; }
+.pd .rep { margin: -12px -14px -12px auto !important; }
+.pd .tx { max-width: none; font-size: 21px; }
+.pd .q { max-width: none; font-size: 30px; }
+.pd .nudge { margin: 0 0 18px; padding: 22px 26px !important; border: 1px solid #000; }
+.pd .sec { margin-top: 48px !important; text-align: center; }
+.pd .more { padding-top: 14px; }
+@media (max-width: 640px) {
+  .pd .row { padding: 20px 18px 12px !important; }
+  .pd .nudge { padding: 18px !important; }
+  .pd .q { font-size: 26px; }
+  .pd .tx { font-size: 19px; }
+}
+@media (min-width: 1024px) { .pd .q { font-size: 34px; } }
 @media (prefers-reduced-motion: reduce) { .pd *, .panel, .sheet, .sheet-bg, .toast { animation: none !important; transition: none !important; } }
 </style>
 </head>
