@@ -45,9 +45,8 @@ export function mountGrid(root, data) {
   const pickers = (data.filters.length || data.dates) ? `<div class="pf-pick">
       <div class="pf-pick-row">
         ${data.filters.length ? `<span class="pf-fmt-title">${escapeHtml(data.filterLabel || 'Выбери формат')}</span>` : ''}
-        ${data.dates ? `<button class="pf-when" type="button" aria-expanded="false" aria-controls="pf-whenpanel"><img src="/assets/site/icons/calendar.svg" alt="" width="20" height="20"><span class="pf-when-v"></span><span class="pf-caret" aria-hidden="true">▾</span></button>` : ''}
+        ${data.dates ? `<button class="pf-when" type="button" aria-expanded="false" aria-controls="pf-whenpanel"><img src="/assets/site/icons/calendar.svg" alt="" width="20" height="20"><span class="pf-when-v"></span><span class="pf-caret" aria-hidden="true">▾</span></button><div class="pf-whenpanel" id="pf-whenpanel" hidden></div>` : ''}
       </div>
-      ${data.dates ? `<div class="pf-whenpanel" id="pf-whenpanel" hidden></div>` : ''}
       ${data.filters.length ? `<ul class="pf-fmtlist">${data.filters.map(f => `<li><button type="button" data-fmt="${escapeHtml(f.slug)}" aria-pressed="false">${f.icon ? `<img src="${escapeHtml(f.icon)}" alt="" width="22" height="22">` : ''}<span>${escapeHtml(f.label)}</span></button></li>`).join('')}</ul>` : ''}
     </div>` : '';
   root.innerHTML = `<div class="pf-intro"><div class="pf-statement"><p><span>${escapeHtml(data.statement)}</span></p>${data.note ? `<p class="pf-note">${escapeHtml(data.note)}</p>` : ''}</div>${pickers}</div>
@@ -168,6 +167,8 @@ export function mountGrid(root, data) {
     whenButton.setAttribute('aria-expanded', String(open));
     if (open) panel.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'nearest', inline: 'center'});
   }
+  const outside = event => { if (panelOpen() && !event.target.closest('.pf-whenpanel, .pf-when')) togglePanel(false); };
+  document.addEventListener('click', outside);
   const sheetKeys = event => { if (event.key === 'Escape') { closeSheet(); if (panelOpen()) { togglePanel(false); whenButton.focus(); } } };
   document.addEventListener('keydown', sheetKeys);
 

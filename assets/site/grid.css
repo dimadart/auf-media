@@ -202,7 +202,7 @@ html.pf-sheet-open { overflow: hidden; }
 /* Новый блок выбора: «Выбери формат →» и календарь */
 .pf-filters, .pf-whenbar { display: none !important; }
 .pf-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 30px; }
-.pf-pick-row button { display: inline-flex !important; align-items: center; gap: 10px; padding: 4px 0 !important; color: #000; text-align: left; }
+.pf-pick-row > button { display: inline-flex !important; align-items: center; gap: 10px; padding: 4px 0 !important; color: #000; text-align: left; }
 .pf-fmt { font: 500 26px/1.15 var(--serif) !important; }
 .pf-fmt .pf-arrow { font: 400 22px/1 var(--sans); transition: transform .2s ease; }
 .pf-fmt:hover .pf-arrow { transform: translateX(4px); }
@@ -267,3 +267,20 @@ html.pf-sheet-open { overflow: hidden; }
   .pf-fmtlist { grid-column: 2; grid-row: 1; margin-top: 4px; }
   .pf-whenpanel { grid-column: 1 / -1; grid-row: 2; margin-top: 18px; }
 }
+
+/* Даты: компактное окошко под кнопкой */
+.pf-pick-row { position: relative; }
+.pf .pf-whenpanel { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: 330px; margin: 0 !important; padding: 10px 12px 12px; background: #fff; border: 1px solid #000; grid-column: auto; grid-row: auto; }
+@media (max-width: 1023px) { .pf .pf-whenpanel { left: auto; right: 0; width: min(330px, calc(100vw - 32px)); } }
+.pf .pf-whenpanel .pf-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.pf .pf-whenpanel .pf-presets button { padding: 6px 0; border: 0; font: 400 13px/1.2 var(--sans); text-transform: uppercase; letter-spacing: .03em; color: #555; }
+.pf .pf-whenpanel .pf-presets button[aria-pressed="true"] { color: #000; text-decoration: underline; text-underline-offset: 3px; }
+.pf .pf-whenpanel .pf-presets button[aria-pressed="true"]::after { content: ''; }
+.pf .pf-whenpanel .pf-sheet-sub { margin: 10px 0 6px; font-size: 10px; }
+.pf .pf-whenpanel .pf-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; overflow: visible; margin: 0; padding: 0; }
+.pf .pf-whenpanel .pf-days button { width: auto; padding: 3px 0 6px; gap: 0; border: 1px solid #000; }
+.pf .pf-whenpanel .pf-days .wd { font-size: 8px; }
+.pf .pf-whenpanel .pf-days .dn { font: 500 15px/1.1 var(--serif); }
+.pf .pf-whenpanel .pf-days .mo { display: none; }
+.pf .pf-whenpanel .pf-days i { bottom: 2px; width: 3px; height: 3px; margin-left: -1.5px; }
+.pf .pf-whenpanel .pf-days .no { border-color: #e2e2e2; }
