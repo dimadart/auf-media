@@ -223,7 +223,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
   }
   var VIEW = {};
   var rubricLabel = function (id) { var r = (S.rubrics || []).filter(function (x) { return x.id === id; })[0]; return r ? r.label : ''; };
-  var pic = function (url, fallback) { return /^https:\/\//.test(url || '') ? '<span class="pic" style="background-image:url(\'' + esc(url).replace(/'/g, '%27') + '\')"></span>' : '<span class="pic">' + esc(fallback || '') + '</span>'; };
+  var pic = function (url, fallback) { return /^(https:\/\/|\/assets\/)/.test(url || '') ? '<span class="pic" style="background-image:url(\'' + esc(url).replace(/'/g, '%27') + '\')"></span>' : '<span class="pic">' + esc(fallback || '') + '</span>'; };
 
   // ───────── Афиша ─────────
   VIEW.events = function () {
@@ -255,7 +255,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
   }
   function bindImage(form, folder) {
     var file = $('imgfile'), pv = $('imgpv');
-    form.image.addEventListener('input', function () { pv.style.backgroundImage = /^https:\/\//.test(form.image.value) ? 'url("' + form.image.value + '")' : ''; });
+    form.image.addEventListener('input', function () { pv.style.backgroundImage = /^(https:\/\/|\/assets\/)/.test(form.image.value) ? 'url("' + form.image.value + '")' : ''; });
     file.addEventListener('change', async function () {
       var f = file.files[0]; if (!f) return;
       toast('Загружаем фото…');
@@ -310,7 +310,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
       ['title', 'rubric', 'price', 'date', 'time', 'end_date', 'area', 'venue', 'address', 'url', 'action', 'image', 'lead', 'about'].forEach(function (k) { nd[k] = form[k].value.trim(); });
       nd.published = form.published.checked;
       if (!nd.title) { form.title.focus(); return toast('Нужно название'); }
-      if (nd.image && !/^https:\/\//.test(nd.image)) return toast('Картинка: нужна ссылка https:// или загрузите фото');
+      if (nd.image && !/^(https:\/\/|\/assets\/)/.test(nd.image)) return toast('Картинка: нужна ссылка https:// или загрузите фото');
       if (nd.url && !/^https?:\/\//.test(nd.url)) return toast('Ссылка должна начинаться с https://');
       if (nd.published && !nd.date && !nd.end_date) return toast('Для сайта нужна дата');
       var x = isNew ? await sb.from('events').insert({ id: r.id, source: 'manual', data: nd }) : await sb.from('events').update({ data: nd }).eq('id', r.id);

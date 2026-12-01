@@ -21,11 +21,11 @@ async function load() {
   const projects = events.filter(e => e && e.title).map(e => ({
     slug: e.id,
     title: e.title,
-    image: /^https:\/\//.test(e.image) ? e.image : '',
+    image: /^(https:\/\/|\/assets\/)/.test(e.image) ? e.image : '',
     color: '#000',
     tag: label[e.rubric] || '',
     rubric: e.rubric,
-    services: [when(e), e.area || e.venue, e.price].filter(Boolean),
+    services: [when(e), [e.venue, e.area].filter(Boolean).join(', '), e.price].filter(Boolean),
     caption: e.lead,
     about: e.about,
     link: /^https?:\/\//.test(e.url) ? e.url : '',
