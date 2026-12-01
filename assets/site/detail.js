@@ -33,6 +33,7 @@ export function openEvent(tile, item, root) {
   const picture = tile.querySelector('.pf-picture')
   const cover = tile.querySelector('.pf-cover')
   const src = cover ? (cover.currentSrc || cover.src) : ''
+  const photos = src ? [src, ...[item.hover, ...(item.gallery || [])].filter(p => p && p !== src)] : []
   const from = picture.getBoundingClientRect()
   const center = {x: from.left + from.width / 2, y: from.top + from.height / 2}
   const far = Math.max(innerWidth, innerHeight) * 1.15
@@ -75,7 +76,7 @@ export function openEvent(tile, item, root) {
         <button type="button" class="ev-share">Поделиться</button>
         <button class="ev-close" type="button">Закрыть <span aria-hidden="true">×</span></button>
       </div>
-      <figure class="ev-picture">${src ? `<img src="${esc(src)}" alt="">` : `<span class="pf-blank">${esc(item.tag || 'AUF')}</span>`}</figure>
+      <figure class="ev-picture">${src ? photos.map((p, i) => `<img src="${esc(p)}" alt=""${i ? ' class="ev-off"' : ''}>`).join('') : `<span class="pf-blank">${esc(item.tag || 'AUF')}</span>`}${photos.length > 1 ? `<div class="ev-bars" aria-hidden="true">${photos.map((p, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div><button type="button" class="ev-prev" aria-label="Предыдущее фото"></button><button type="button" class="ev-next" aria-label="Следующее фото"></button>` : ''}</figure>
       <div class="ev-info">
         ${(item.tags || [item.tag]).filter(Boolean).length ? `<ul class="ev-tags">${(item.tags || [item.tag]).filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <h2 id="ev-title">${esc(item.title)}</h2>
@@ -83,9 +84,9 @@ export function openEvent(tile, item, root) {
         <p class="ev-lead">${esc(item.caption)}</p>
         ${item.about ? String(item.about).split(/\n\s*\n/).map(p => `<p class="ev-about">${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('') : ''}
         <div class="ev-actions">
-          ${item.link ? (item.link
+          ${item.link || !item.noSave ? (item.link
             ? `<a class="ev-buy" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${actionLabel(item)} <span aria-hidden="true">↗</span></a>`
-            : `<button type="button" class="ev-buy">${actionLabel(item)} <span aria-hidden="true">↗</span></button>`) : ''}
+            : `<button type="button" class="ev-buy" aria-disabled="true">${actionLabel(item)} <span aria-hidden="true">↗</span></button>`) : ''}
           ${item.noSave ? '' : `<button type="button" class="ev-go" aria-pressed="${going.has(item.slug)}">${going.has(item.slug) ? 'Сохранено ✓' : 'Сохранить'}</button>`}
         </div>
         <p class="ev-status" role="status"></p>
@@ -99,6 +100,25 @@ export function openEvent(tile, item, root) {
 
   const card = overlay.querySelector('.ev-card')
   const figure = overlay.querySelector('.ev-picture')
+  // Листалка фото: тонкие полоски внизу, нажатие слева/справа, свайп, стрелки.
+  let index = 0
+  const shots = [...figure.querySelectorAll('img')]
+  const bars = [...figure.querySelectorAll('.ev-bars i')]
+  function show(n) {
+    if (shots.length < 2) return
+    index = (n + shots.length) % shots.length
+    shots.forEach((img, i) => img.classList.toggle('ev-off', i !== index))
+    bars.forEach((bar, i) => bar.classList.toggle('on', i === index))
+  }
+  let touchX = null
+  figure.addEventListener('pointerdown', event => { touchX = event.clientX })
+  figure.addEventListener('pointerup', event => {
+    if (touchX === null) return
+    const dx = event.clientX - touchX
+    touchX = null
+    if (Math.abs(dx) > 40) { swiped = true; show(index + (dx < 0 ? 1 : -1)); setTimeout(() => { swiped = false }, 0) }
+  })
+  let swiped = false
   const info = overlay.querySelector('.ev-info')
   const top = overlay.querySelector('.ev-top')
   const closeButton = overlay.querySelector('.ev-close')
@@ -147,6 +167,7 @@ export function openEvent(tile, item, root) {
     opening.flyer.remove()
     info.animate([{opacity: 1}, {opacity: 0}], {duration: time(180), fill: 'forwards'})
     top.animate([{opacity: 1}, {opacity: 0}], {duration: time(150), fill: 'forwards'})
+    if (index) show(0)
     const returning = fly(figure.getBoundingClientRect(), picture.getBoundingClientRect(), time(680))
     figure.style.visibility = 'hidden'
     const back = returning.animation
@@ -172,7 +193,11 @@ export function openEvent(tile, item, root) {
     }
     Promise.all([back.finished, ...returns.map(a => a.finished)]).then(done, done)
   }
-  function keydown(event) { if (event.key === 'Escape') close() }
+  function keydown(event) {
+    if (event.key === 'Escape') close()
+    if (event.key === 'ArrowRight') show(index + 1)
+    if (event.key === 'ArrowLeft') show(index - 1)
+  }
   document.addEventListener('keydown', keydown)
   overlay.addEventListener('click', event => {
     if (event.target === overlay || event.target.closest('.ev-close')) return close()
@@ -187,7 +212,9 @@ export function openEvent(tile, item, root) {
       button.textContent = on ? 'Сохранено ✓' : 'Сохранить'
       status.textContent = on ? 'Сохранили. Найдёшь в этом браузере.' : ''
     }
-    if (event.target.closest('button.ev-buy')) status.textContent = 'У этого события пока нет ссылки.'
+    if (swiped && event.target.closest('.ev-prev, .ev-next')) return
+    if (event.target.closest('.ev-prev')) return show(index - 1)
+    if (event.target.closest('.ev-next')) return show(index + 1)
     if (event.target.closest('.ev-share')) {
       const url = location.href
       if (navigator.share) navigator.share({title: item.title, url}).catch(() => {})

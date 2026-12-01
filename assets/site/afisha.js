@@ -27,7 +27,8 @@ async function load() {
     tags: String(e.rubric || '').split(',').map(id => label[id.trim()]).filter(Boolean),
     tag: String(e.rubric || '').split(',').map(id => label[id.trim()]).filter(Boolean)[0] || '',
     rubrics: String(e.rubric || '').split(',').map(id => id.trim()).filter(Boolean),
-    hover: /^(https:\/\/|\/assets\/)/.test(e.image_hover || '') ? e.image_hover : '',
+    hover: /^(https:\/\/|\/assets\/)/.test(e.image_hover || '') ? e.image_hover
+      : /^\/assets\/afisha\/aufnyc-[\w-]+(?<!-2)\.jpg$/.test(e.image || '') ? e.image.replace(/\.jpg$/, '-2.jpg') : '',
     services: [when(e), [e.venue, e.area].filter(Boolean).join(', '), e.price].filter(Boolean),
     caption: e.lead,
     about: e.about,
