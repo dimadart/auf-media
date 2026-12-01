@@ -111,8 +111,20 @@ export function mountGrid(root, data) {
     const c = dayCounts();
     return `<div class="pf-sheet-head"><span>Когда</span><button type="button" data-sheet-close aria-label="Закрыть">×</button></div>
       <ul class="pf-presets">${When.PRESETS.map(([k, l]) => `<li><button type="button" data-when="${k}" aria-pressed="${when === k}">${l}</button></li>`).join('')}</ul>
-      <p class="pf-sheet-sub">Или выбери день</p>
-      <div class="pf-days">${When.days(28).map(d => `<button type="button" data-when="${d.iso}" aria-pressed="${when === d.iso}" class="${c[d.iso] ? 'has' : 'no'}${d.weekend ? ' we' : ''}"><span class="wd">${d.wd}</span><span class="dn">${d.day}</span><span class="mo">${d.first ? d.mon : ''}</span><i aria-hidden="true"></i></button>`).join('')}</div>`;
+      <p class="pf-sheet-sub">Или выбери день или период: начало и конец</p>
+      <div class="pf-days">${When.days(28).map(d => `<button type="button" data-day="${d.iso}" aria-pressed="${dayState(d.iso) !== ''}" class="${c[d.iso] ? 'has' : 'no'}${d.weekend ? ' we' : ''} ${dayState(d.iso)}"><span class="wd">${d.wd}</span><span class="dn">${d.day}</span><span class="mo">${d.first ? d.mon : ''}</span><i aria-hidden="true"></i></button>`).join('')}</div>
+      <div class="pf-apply"><span>${pick.a ? When.span(...[pick.a, pick.b || pick.a].sort()) : 'Дни не выбраны'}</span><button type="button" data-apply${pick.a ? '' : ' disabled'}>Применить</button></div>`;
+  }
+  // Период: первый клик — начало, второй — конец; «Применить» закрывает.
+  let pick = {a: '', b: ''};
+  function syncPick() { const r = When.range(when); pick = r && !When.PRESETS.some(([k]) => k === when) ? {a: r[0], b: r[1] === r[0] ? '' : r[1]} : {a: '', b: ''}; }
+  function dayState(iso) {
+    if (!pick.a) return '';
+    const [lo, hi] = [pick.a, pick.b || pick.a].sort();
+    if (iso === lo && iso === hi) return 'sel-one';
+    if (iso === lo) return 'sel-start';
+    if (iso === hi) return 'sel-end';
+    return iso > lo && iso < hi ? 'sel-mid' : '';
   }
   function openSheet(kind) {
     if (!sheet) {
@@ -162,7 +174,7 @@ export function mountGrid(root, data) {
   function togglePanel(force) {
     if (!panel) return;
     const open = force === undefined ? panel.hidden : force;
-    if (open) renderPanel();
+    if (open) { syncPick(); renderPanel(); }
     panel.hidden = !open;
     whenButton.setAttribute('aria-expanded', String(open));
     if (open) panel.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'nearest', inline: 'center'});
@@ -185,6 +197,20 @@ export function mountGrid(root, data) {
     const fmt = event.target.closest('.pf-fmtlist [data-fmt]');
     if (fmt) { const slug = fmt.dataset.fmt; formats = formats.includes(slug) ? formats.filter(s => s !== slug) : [...formats, slug]; syncUrl(); applyFilter(); if (panelOpen()) renderPanel(); return; }
     if (event.target.closest('.pf-when')) return togglePanel();
+    const day = event.target.closest('.pf-whenpanel [data-day]');
+    if (day) {
+      const iso = day.dataset.day;
+      if (!pick.a || pick.b) pick = {a: iso, b: ''};
+      else if (iso === pick.a) pick = {a: '', b: ''};
+      else pick.b = iso;
+      return renderPanel();
+    }
+    if (event.target.closest('.pf-whenpanel [data-apply]')) {
+      if (!pick.a) return;
+      const [lo, hi] = [pick.a, pick.b || pick.a].sort();
+      when = lo === hi ? lo : `${lo}_${hi}`;
+      syncUrl(); applyFilter(); return togglePanel(false);
+    }
     const w = event.target.closest('.pf-whenpanel [data-when]');
     if (w) { when = w.dataset.when; syncUrl(); applyFilter(); return togglePanel(false); }
     if (event.target.closest('[data-reset]')) { formats = []; when = 'all'; syncUrl(); return applyFilter(); }

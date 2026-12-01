@@ -284,3 +284,12 @@ html.pf-sheet-open { overflow: hidden; }
 .pf .pf-whenpanel .pf-days .mo { display: none; }
 .pf .pf-whenpanel .pf-days i { bottom: 2px; width: 3px; height: 3px; margin-left: -1.5px; }
 .pf .pf-whenpanel .pf-days .no { border-color: #e2e2e2; }
+/* Период */
+.pf .pf-whenpanel .pf-days button.sel-mid { background: #e9e9e9; border-color: #e9e9e9; color: #000; }
+.pf .pf-whenpanel .pf-days button.sel-start, .pf .pf-whenpanel .pf-days button.sel-end, .pf .pf-whenpanel .pf-days button.sel-one { background: #000; border-color: #000; color: #fff; }
+.pf .pf-whenpanel .pf-days button.sel-start i, .pf .pf-whenpanel .pf-days button.sel-end i, .pf .pf-whenpanel .pf-days button.sel-one i { background: #fff; }
+.pf .pf-whenpanel .pf-days button[aria-pressed="true"]:not(.sel-start):not(.sel-end):not(.sel-one) { background: #e9e9e9; color: #000; }
+.pf-apply { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e5e5e5; }
+.pf-apply span { font: 500 16px/1.2 var(--serif); }
+.pf .pf-apply button { padding: 8px 14px; background: #000; color: #fff; border: 1px solid #000; font: 400 12px/1.2 var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+.pf .pf-apply button:disabled { background: #fff; color: #aaa; border-color: #ddd; cursor: default; }

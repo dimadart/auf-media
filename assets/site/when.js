@@ -17,12 +17,16 @@ export function range(key) {
   if (key === 'weekend') return dow === 0 ? [t, t] : [dow === 6 ? t : addDays(t, 6 - dow), addDays(t, toSun)]
   if (key === 'next') return [addDays(t, toSun + 1), addDays(t, toSun + 7)]
   if (/^\d{4}-\d{2}-\d{2}$/.test(key)) return [key, key]
+  const m = /^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/.exec(key || '')
+  if (m) return m[1] <= m[2] ? [m[1], m[2]] : [m[2], m[1]]
   return null
 }
 export function label(key) {
   const p = PRESETS.find(([k]) => k === key)
   if (p) return p[1]
   if (/^\d{4}-\d{2}-\d{2}$/.test(key)) { const d = at(key); return `${WEEK_LONG[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` }
+  const r = range(key)
+  if (r) return span(r[0], r[1])
   return 'Все даты'
 }
 export function matches(item, key) {
@@ -38,4 +42,13 @@ export function days(count = 28) {
     const iso = addDays(t, i), d = at(iso)
     return {iso, wd: i === 0 ? 'сег' : WEEK[d.getUTCDay()], day: d.getUTCDate(), mon: MON[d.getUTCMonth()], first: d.getUTCDate() === 1 || i === 0, weekend: d.getUTCDay() === 0 || d.getUTCDay() === 6}
   })
+}
+
+// «3 – 6 декабря», «30 ноября – 2 декабря»
+export function span(a, b) {
+  if (a === b) return label(a)
+  const x = at(a), y = at(b)
+  return x.getUTCMonth() === y.getUTCMonth()
+    ? `${x.getUTCDate()} – ${y.getUTCDate()} ${MONTHS[y.getUTCMonth()]}`
+    : `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]} – ${y.getUTCDate()} ${MONTHS[y.getUTCMonth()]}`
 }
