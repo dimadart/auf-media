@@ -7,7 +7,7 @@
 - `/podslushano/` — анонимные истории (как раньше: `whispers_*` и функция `whisper`).
 - `/admin/` — лёгкая админка: Афиша, Рубрики, Новости, Подслушано. Вход для ролей editor, chief, owner.
 
-Перед выкладкой один раз выполнить `supabase-14-white.sql` в Supabase (SQL Editor). Миграция ничего не удаляет.
+Перед выкладкой один раз выполнить `~/Documents/AUF/auf-supabase-14-white.sql` в Supabase (SQL Editor). Миграция ничего не удаляет.
 
 Старый журнал и большая админка — в git-истории (тег `archive-journal-2026-11-30`) и в `~/Documents/AUF/archive-2026-11-30/`.
 
