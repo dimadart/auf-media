@@ -122,3 +122,19 @@
 .ev-flyer.pf-blank { position: fixed; }
 .pf-empty { padding: 40px 0 120px; font: 500 24px/1.3 var(--serif); max-width: 520px; }
 .ev-actions:not(:has(*)) { display: none; }
+
+/* Теги рубрик над названием, вторая картинка при наведении, больше воздуха */
+.pf-columns { column-gap: 22px !important; row-gap: 26px !important; }
+@media (min-width: 1024px) { .pf-columns { column-gap: 28px !important; row-gap: 36px !important; } }
+.pf-label { padding: 12px 4% 24px 0; }
+.pf-tags, .ev-tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 9px !important; }
+.pf-tags li, .ev-tags li { padding: 3px 8px 2px; border: 1px solid #000; font: 400 12px/1.2 var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+.ev-tags { justify-content: center; margin: 0 !important; }
+.pf-label .pf-services { padding-top: 6px; }
+.pf-label .pf-caption { padding-top: 6px; }
+.pf-mark { display: none; }
+.pf-picture { position: relative; }
+.pf-hover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 260ms cubic-bezier(.4,0,.2,1); }
+@media (hover: hover) { .pf-tile .pf-link:hover .pf-hover { opacity: 1; } .pf-tile .pf-link:hover .pf-cover { opacity: 1; } }
+.ev-info { margin-top: 18px; }
+.ev-info h2 { margin-top: 12px; }

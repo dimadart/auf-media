@@ -6,15 +6,16 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 })[char]);
 
 function previewCard(project, eager) {
-  const {title, image, color, url, services, caption, tag} = project;
+  const {title, image, hover, url, services, caption, tag} = project;
+  const tags = project.tags || [];
   const picture = image
     ? `<img class="pf-cover" src="${escapeHtml(image)}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`
+      + (hover ? `<img class="pf-hover" src="${escapeHtml(hover)}" alt="" loading="lazy" decoding="async">` : '')
     : `<span class="pf-blank" aria-hidden="true">${escapeHtml(tag || 'AUF')}</span>`;
-  const mark = `<span>${escapeHtml(tag || title)}</span>`;
   const open = url ? `<a href="${escapeHtml(url)}">` : `<div class="pf-link" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${escapeHtml(title)}">`;
   return `<article class="pf-tile" data-slug="${escapeHtml(project.slug)}">${open}
-    ${picture ? `<div class="pf-picture">${picture}<div class="pf-mark" aria-hidden="true" style="background-color:${/^#[\da-f]{3,8}$/i.test(color) ? color : '#000'}">${mark}</div></div>` : ''}
-    <div class="pf-label"><h2>${escapeHtml(title)}</h2>
+    <div class="pf-picture">${picture}</div>
+    <div class="pf-label">${tags.length ? `<ul class="pf-tags">${tags.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}<h2>${escapeHtml(title)}</h2>
     ${services.length ? `<ul class="pf-services">${services.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
     ${caption ? `<p class="pf-caption">${escapeHtml(caption)}</p>` : ''}</div>
   ${url ? '</a>' : '</div>'}</article>`;

@@ -96,6 +96,12 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
 .gatemsg{min-height:1.4em;font-size:14px;text-align:center;margin:4px 0 0}
 .gatemsg.bad{color:#b00020}
 .reasons{display:grid;gap:8px}
+.rubpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rubpick label{display:inline-flex}
+.rubpick input{position:absolute;opacity:0;pointer-events:none}
+.rubpick span{padding:8px 12px;border:1px solid #000;font:500 18px/1 var(--serif);text-transform:none;letter-spacing:0;cursor:pointer}
+.rubpick input:checked+span{background:#000;color:#fff}
+.rubpick input:focus-visible+span{outline:2px solid #000;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -222,7 +228,8 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
     main.innerHTML = (S.err ? '<p class="empty">' + esc(S.err) + '</p>' : '') + (VIEW[S.tab] ? VIEW[S.tab]() : '');
   }
   var VIEW = {};
-  var rubricLabel = function (id) { var r = (S.rubrics || []).filter(function (x) { return x.id === id; })[0]; return r ? r.label : ''; };
+  var rubList = function (v) { return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); };
+  var rubricLabel = function (v) { return rubList(v).map(function (id) { var r = (S.rubrics || []).filter(function (x) { return x.id === id; })[0]; return r ? r.label : ''; }).filter(Boolean).join(', '); };
   var pic = function (url, fallback) { return /^(https:\/\/|\/assets\/)/.test(url || '') ? '<span class="pic" style="background-image:url(\'' + esc(url).replace(/'/g, '%27') + '\')"></span>' : '<span class="pic">' + esc(fallback || '') + '</span>'; };
 
   // ───────── Афиша ─────────
@@ -289,7 +296,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
     var d = r.data || {}, pub = d.published === true || d.published === 'true';
     dlgbody.innerHTML = '<h2>' + (isNew ? 'Новое событие' : 'Событие') + '</h2><form id="form" novalidate><div class="grid">'
       + field('title', 'Название', d.title, { full: true, max: 140 })
-      + '<label class="f">Рубрика<select name="rubric"><option value="">— без рубрики —</option>' + (S.rubrics || []).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === d.rubric ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select></label>'
+      + '<div class="f full" style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">Рубрики, можно несколько<div class="rubpick">' + (S.rubrics || []).map(function (x) { return '<label><input type="checkbox" name="rubpick" value="' + esc(x.id) + '"' + (rubList(d.rubric).indexOf(x.id) >= 0 ? ' checked' : '') + '><span>' + esc(x.label) + '</span></label>'; }).join('') + '</div></div>'
       + field('price', 'Цена', d.price, { ph: '$25, от $18, Бесплатно' })
       + field('date', 'Дата', d.date, { type: 'date' }) + field('time', 'Время', d.time, { type: 'time' })
       + field('end_date', 'Идёт до', d.end_date, { type: 'date', hint: 'Для выставок и всего, что длится несколько дней. Иначе пусто.' })
@@ -298,6 +305,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
       + field('url', 'Ссылка на сайт события', d.url, { type: 'url', full: true, ph: 'https://…', hint: 'Сюда ведёт главная кнопка: билеты, бронь или запись.' })
       + field('action', 'Текст кнопки', d.action, { ph: 'Купить билет', max: 30, hint: 'Можно не заполнять: подберём сами — «Купить билет», «Забронировать» или «Записаться».' })
       + imageField(d.image || '')
+      + field('image_hover', 'Картинка или гифка при наведении', d.image_hover, { type: 'url', full: true, ph: 'https://… (необязательно)', hint: 'Появляется, когда на карточку наводят мышку. Загрузить можно так же, как основное фото: загрузите его в поле выше, скопируйте ссылку сюда и верните основное.' })
       + field('lead', 'Коротко, одна фраза', d.lead, { full: true, area: true, rows: 2, max: 200, hint: 'Видна в карточке на главной.' })
       + field('about', 'Описание', d.about, { full: true, area: true, rows: 5, max: 2000, hint: '2–3 предложения. Видно, когда карточку открывают.' })
       + '<label class="check full"><input type="checkbox" name="published"' + (pub ? ' checked' : '') + '> Показывать на сайте</label>'
@@ -307,7 +315,8 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
     form.onsubmit = async function (e) {
       e.preventDefault();
       var nd = Object.assign({}, d);
-      ['title', 'rubric', 'price', 'date', 'time', 'end_date', 'area', 'venue', 'address', 'url', 'action', 'image', 'lead', 'about'].forEach(function (k) { nd[k] = form[k].value.trim(); });
+      nd.rubric = [].slice.call(form.querySelectorAll('[name=rubpick]:checked')).map(function (i) { return i.value; }).join(',');
+      ['title', 'price', 'date', 'time', 'end_date', 'area', 'venue', 'address', 'url', 'action', 'image', 'image_hover', 'lead', 'about'].forEach(function (k) { nd[k] = form[k].value.trim(); });
       nd.published = form.published.checked;
       if (!nd.title) { form.title.focus(); return toast('Нужно название'); }
       if (nd.image && !/^(https:\/\/|\/assets\/)/.test(nd.image)) return toast('Картинка: нужна ссылка https:// или загрузите фото');
@@ -328,7 +337,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
   // ───────── Рубрики ─────────
   VIEW.rubrics = function () {
     if (!S.rubrics) return '<p class="empty">Загружаем…</p>';
-    var used = {}; (S.events || []).forEach(function (r) { var k = r.data && r.data.rubric; if (k) used[k] = (used[k] || 0) + 1; });
+    var used = {}; (S.events || []).forEach(function (r) { rubList(r.data && r.data.rubric).forEach(function (k) { used[k] = (used[k] || 0) + 1; }); });
     return '<p class="note" style="margin:0 0 12px">Рубрики — это фильтры над афишей на главной. Название сохраняется, когда вы уходите из поля или нажимаете Enter.</p><div class="list">' + S.rubrics.map(function (r, i) {
       return '<div class="rub"><input value="' + esc(r.label) + '" maxlength="40" data-rub="' + esc(r.id) + '" aria-label="Название рубрики"><span class="n">' + (used[r.id] || 0) + ' соб.</span><button type="button" class="sq" data-up="' + i + '" aria-label="Выше"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="sq" data-down="' + i + '" aria-label="Ниже"' + (i < S.rubrics.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="sq" data-rubdel="' + esc(r.id) + '" aria-label="Удалить">×</button></div>';
     }).join('') + '</div><form id="rubadd" class="rub" style="border:0"><input name="label" maxlength="40" placeholder="Новая рубрика, например «Погулять»" aria-label="Новая рубрика"><button type="submit" class="btn">Добавить</button></form>';
@@ -452,7 +461,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
     if (t.dataset.up) return rubMove(+t.dataset.up, -1);
     if (t.dataset.down) return rubMove(+t.dataset.down, 1);
     if (t.dataset.rubdel) {
-      var r = S.rubrics.filter(function (x) { return x.id === t.dataset.rubdel; })[0], n = (S.events || []).filter(function (x) { return x.data && x.data.rubric === r.id; }).length;
+      var r = S.rubrics.filter(function (x) { return x.id === t.dataset.rubdel; })[0], n = (S.events || []).filter(function (x) { return rubList(x.data && x.data.rubric).indexOf(r.id) >= 0; }).length;
       if (!confirm('Удалить рубрику «' + r.label + '»?' + (n ? ' У ' + n + ' соб. рубрика станет пустой — их можно будет перенести в другую.' : ''))) return;
       var x = await sb.from('afisha_rubrics').delete().eq('id', r.id);
       if (x.error) return toast('Не удалено: ' + why(x.error));

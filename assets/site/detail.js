@@ -9,9 +9,10 @@ let current = null
 function actionLabel(item) {
   if (item.action) return item.action
   const price = String(item.services[2] || '').toLowerCase()
-  if (price.includes('запис') || item.tag === 'Подвигаться' || item.tag === 'С детьми') return 'Записаться'
+  const tags = item.tags || [item.tag]
+  if (price.includes('запис') || tags.includes('Подвигаться') || tags.includes('С детьми')) return 'Записаться'
   if (price.startsWith('бесплатно')) return 'На сайт события'
-  if (item.tag === 'Поесть' || item.tag === 'Уехать') return 'Забронировать'
+  if (tags.includes('Поесть') || tags.includes('Уехать')) return 'Забронировать'
   return 'Купить билет'
 }
 
@@ -76,7 +77,7 @@ export function openEvent(tile, item, root) {
       </div>
       <figure class="ev-picture">${src ? `<img src="${esc(src)}" alt="">` : `<span class="pf-blank">${esc(item.tag || 'AUF')}</span>`}</figure>
       <div class="ev-info">
-        <p class="ev-tag">${esc(item.tag)}</p>
+        ${(item.tags || [item.tag]).filter(Boolean).length ? `<ul class="ev-tags">${(item.tags || [item.tag]).filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <h2 id="ev-title">${esc(item.title)}</h2>
         <ul class="ev-meta">${item.services.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
         <p class="ev-lead">${esc(item.caption)}</p>
@@ -110,12 +111,11 @@ export function openEvent(tile, item, root) {
     overlay.style.paddingTop = padTop + 'px'
     overlay.style.paddingBottom = padBottom + 'px'
     const available = innerHeight - padTop - padBottom
-    const width = Math.min(phone ? innerWidth - 32 : 460, innerWidth - 32)
+    // Пропорции картинки как в сетке (4:5), только чуть меньше; текст ниже прокручивается.
+    const top = card.querySelector('.ev-top').offsetHeight || 30
+    const width = Math.round(Math.min(phone ? innerWidth - 32 : 440, innerWidth - 32, Math.max(260, (available - top) * .8)))
     card.style.width = width + 'px'
-    figure.style.height = '0px'
-    const rest = card.offsetHeight
-    const height = Math.max(Math.min(width * 1.25, available - rest), item.long ? width * .8 : Math.min(width * .55, 170))
-    figure.style.height = Math.round(height) + 'px'
+    figure.style.height = Math.round(width * 1.25) + 'px'
   }
   layout()
   addEventListener('resize', layout)
