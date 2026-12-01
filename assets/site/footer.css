@@ -1,0 +1,56 @@
+.woz-foot {
+  color: #fff;
+  background: #000;
+  font: 400 15px/1.35 var(--sans, Helvetica, Arial, sans-serif);
+  text-align: center;
+}
+.woz-foot *, .woz-foot *::before, .woz-foot *::after { box-sizing: border-box; }
+.woz-foot p { margin: 0; }
+.woz-foot a { color: inherit; text-decoration: none; }
+.woz-foot a:focus-visible, .woz-foot button:focus-visible, .woz-foot input:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.woz-foot strong { font-weight: 700; text-transform: uppercase; }
+.woz-foot__columns { padding: 50px 20px 70px; display: grid; row-gap: 40px; }
+.woz-foot p.woz-foot__newsletter { margin-bottom: 22px; }
+.woz-foot__form { margin: 0; }
+.woz-foot__fields { max-width: 240px; margin-inline: auto; }
+.woz-foot__email, .woz-foot__form button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.woz-foot__email {
+  width: 100%;
+  margin: 0;
+  padding: 5px 0;
+  border-bottom: 1px solid rgb(229, 231, 235);
+  text-align: inherit;
+}
+.woz-foot__email::placeholder { color: #9ca3af; opacity: 1; }
+.woz-foot__form button { display: block; padding: 0; margin: 15px auto; text-transform: uppercase; cursor: pointer; }
+.woz-foot__form button:disabled { opacity: .5; cursor: default; }
+.woz-foot__consent input { margin: 0; padding: 0; }
+.woz-foot__consent span { font-weight: 300; margin-left: 8px; }
+.woz-foot__status:not(:empty) { margin-top: 12px; }
+.woz-foot__languages { position: static; display: block; }
+.woz-foot__languages span { padding-inline: 4px; }
+.woz-foot__languages a[aria-current] { text-decoration: underline; }
+.woz-foot__mark { display: block; width: 60px; height: auto; margin: 0 auto; }
+.woz-foot__legal { padding-block: 50px; }
+.woz-foot__legal a { display: block; width: fit-content; margin: auto; }
+@media (min-width: 640px) { .woz-foot__columns { padding-top: 80px; } }
+@media (min-width: 768px) { .woz-foot__mark { width: 80px; } }
+@media (min-width: 1024px) {
+  .woz-foot__columns { grid-template-columns: repeat(3, 2fr) 1fr 1fr; padding: 80px 32px 0; text-align: left; }
+  .woz-foot__fields { max-width: 300px; margin-left: 0; }
+  .woz-foot__email { width: 90%; }
+  .woz-foot__form button { margin-left: 0; }
+}
+@media (min-width: 1920px) {
+  .woz-foot { font-size: 18px; }
+  .woz-foot__columns { padding-top: 95px; }
+}
+p.woz-foot__mark { width: auto !important; font: italic 500 56px/1 var(--serif); margin: 10px auto 0; }
+.woz-foot__legal span { display: block; width: fit-content; margin: 4px auto; color: #9ca3af; }
+@media (min-width: 1024px) { .woz-foot__columns { grid-template-columns: repeat(3, 1fr); } }

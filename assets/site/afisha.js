@@ -1,0 +1,46 @@
+import { mountIntro } from './intro.js'
+import { mountGrid } from './grid.js'
+import { mountFooter } from './footer.js'
+import { rpc, get, shortDate, dayMonth, todayNY } from './config.js'
+
+const statement = 'Следим за всем, что происходит в Нью-Йорке, чтобы ты ничего не пропустил. Вечеринки, концерты, выставки, ужины и поездки за город — только то, куда не стыдно позвать друзей.'
+
+function when(e) {
+  if (e.end_date && (!e.date || e.date <= todayNY())) return `До ${dayMonth(e.end_date)}`
+  if (e.date && e.end_date) return `${dayMonth(e.date)} – ${dayMonth(e.end_date)}`
+  if (e.date) return shortDate(e.date) + (e.time ? ` · ${e.time}` : '')
+  return e.time || ''
+}
+
+async function load() {
+  let rubrics = [], events = []
+  try {
+    [rubrics, events] = await Promise.all([get('afisha_rubrics?select=id,label,sort&order=sort,label'), rpc('afisha_events')])
+  } catch (error) { console.warn('Афиша не загрузилась', error) }
+  const label = Object.fromEntries(rubrics.map(r => [r.id, r.label]))
+  const projects = events.filter(e => e && e.title).map(e => ({
+    slug: e.id,
+    title: e.title,
+    image: /^https:\/\//.test(e.image) ? e.image : '',
+    color: '#000',
+    tag: label[e.rubric] || '',
+    rubric: e.rubric,
+    services: [when(e), e.area || e.venue, e.price].filter(Boolean),
+    caption: e.lead,
+    about: e.about,
+    link: /^https?:\/\//.test(e.url) ? e.url : '',
+    action: e.action,
+  }))
+  return {
+    statement,
+    all: 'Всё сразу',
+    filterLabel: 'Чего хочется',
+    filters: rubrics.map(r => ({label: r.label, slug: r.id, ids: projects.filter(p => p.rubric === r.id).map(p => p.slug)})),
+    projects,
+    empty: 'Афиша обновляется. Загляни чуть позже — а пока почитай новости.',
+  }
+}
+
+mountIntro(document.getElementById('intro'), 'afisha')
+mountFooter(document.getElementById('footer'))
+load().then(data => mountGrid(document.getElementById('projects'), data))
