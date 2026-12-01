@@ -23,184 +23,183 @@
   <script src="/assets/hit.js" defer></script>
 <style>
 html { scroll-padding-top: 100px; overflow-x: hidden; }
+html.locked { overflow: hidden; }
 body { overflow-x: clip; }
+::selection { background: #000; color: #fff; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.lbl { font: 400 12px/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: #6b6b6b; }
-.tape { display: inline-block; font: 500 12px/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: #000; }
-.tape.b { padding: 4px 8px 3px; background: #000; color: #fff; }
+.lbl { font: 400 12px/1.35 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #6b6b6b; }
 
-/* intro */
-.pd .pd-kicker { margin: 0 0 10px; font: italic 500 26px/1 var(--serif); letter-spacing: 0; text-transform: none; }
-.pd .pf-intro { padding-bottom: 34px; }
-.pd-side { margin-top: 34px; }
-.pd .pd-views { display: flex; flex-wrap: wrap; gap: 0 20px; font: 500 20px/1.2 var(--serif); }
-.pd-views a { display: inline-flex; align-items: center; min-height: 42px; text-decoration: none; }
-.pd-views a:hover, .pd-views a[aria-current=page] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.pd-views i { font: 400 11px/1 var(--sans); font-style: normal; align-self: flex-start; margin: 9px 0 0 3px; }
-.pd .pd-cta { margin-top: 18px; width: 100%; }
+/* ---------- intro: same rhythm as the homepage ---------- */
+.pd .pd-title { margin: 0 0 18px; font: italic 500 40px/1 var(--serif); letter-spacing: -.01em; text-transform: none; }
+.pd .pf-note a { color: #000; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pd-side { margin-top: 40px; }
+.pd .pd-views { display: flex; gap: 0 22px; font: 500 21px/1.2 var(--serif); }
+.pd-views a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; }
+.pd-views a:hover, .pd-views a[aria-current=page] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.pd-views i { font: 400 11px/1 var(--sans); font-style: normal; align-self: flex-start; margin: 10px 0 0 3px; }
 
-/* buttons: black main, white outlined */
-.pd .send, .pd .vb, .pd .pd-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid #000; border-radius: 0; background: #000; color: #fff; font: 400 13px/1.2 var(--sans); letter-spacing: .03em; text-transform: uppercase; cursor: pointer; transition: opacity .15s; }
-.pd .vb { background: #fff; color: #000; }
-.pd .vb.up { background: #000; color: #fff; }
-.pd .send:hover:not(:disabled), .pd .vb:hover, .pd .pd-cta:hover { opacity: .8; }
-.pd .send:disabled { opacity: .3; cursor: not-allowed; }
-.tlink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; font: 400 13px/1.2 var(--sans); letter-spacing: .03em; text-transform: uppercase; text-decoration: none; color: #000; cursor: pointer; }
-.tlink:hover { text-decoration: underline; text-underline-offset: 3px; }
-.pd .tlink.skip { position: static; transform: none; background: none; padding: 0; margin-top: 10px; z-index: auto; }
+/* ---------- buttons ---------- */
+.pd .btn, .panel .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 1px solid #000; border-radius: 0; background: #000; color: #fff; font: 400 13px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: opacity .15s; }
+.pd .btn.ghost, .panel .btn.ghost { background: #fff; color: #000; }
+.pd .btn:hover:not(:disabled), .panel .btn:hover:not(:disabled) { opacity: .75; }
+.panel .btn:disabled { background: #fff; color: #8a8a8a; border-color: #c8c8c8; cursor: not-allowed; }
+.tlink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; font: 400 13px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: #000; cursor: pointer; }
+.tlink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pd .pd-cta { margin-top: 20px; width: 100%; }
 
-/* stage */
-.pd-stage { padding: 0 var(--pf-gutter); min-height: 60vh; }
+/* ---------- stage ---------- */
+.pd-stage { padding: 0 var(--pf-gutter) 40px; min-height: 60vh; }
+.pd-stage:focus { outline: none; }
 
-/* feed filters */
-.pd .filters { border-top: 1px solid #000; padding: 12px 0 22px; display: grid; gap: 10px; }
-.pd .fgroup { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
-.pd .fgroup::before { content: attr(aria-label); flex: 0 0 100%; font: 400 11px/1.3 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #6b6b6b; }
-.pd .f { min-height: 38px; font: 500 18px/1.2 var(--serif); white-space: nowrap; filter: grayscale(1); }
-.pd .f:hover, .pd .f[aria-pressed=true] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+/* feed bar: one line of order + one line of rubrics */
+.pd .bar { border-top: 1px solid #000; padding: 6px 0 10px; }
+.sortw { position: relative; display: inline-flex; align-items: center; justify-self: start; }
+.sortw select { appearance: none; -webkit-appearance: none; min-height: 44px; padding: 0 22px 0 0; border: 0; border-radius: 0; background: none; color: #000; font: 500 21px/1.2 var(--serif); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; cursor: pointer; field-sizing: content; }
+.sortw::after { content: ''; position: absolute; right: 2px; top: 50%; margin-top: -3px; border: 5px solid transparent; border-top: 6px solid #000; pointer-events: none; }
+.pd .rubl { display: flex; gap: 0 20px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--pf-gutter) * -1); padding: 0 var(--pf-gutter); }
+.rubl::-webkit-scrollbar { display: none; }
+.pd .f { flex: none; min-height: 44px; font: 500 19px/1.2 var(--serif); color: #6b6b6b; white-space: nowrap; }
+.pd .f:hover { color: #000; }
+.pd .f[aria-pressed=true] { color: #000; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 
-/* stories */
-.pd .grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; }
-.pd .st { border-top: 1px solid #000; padding: 12px 0 26px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pd .st .m { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-.pd .tx { font: 500 20px/1.3 var(--serif); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
-.pd .lead { border-top: 1px solid #000; padding: 14px 0 34px; }
-.pd .lead .q { margin: 16px 0 0; max-width: 34ch; font: 500 26px/1.18 var(--serif); overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; }
-.pd .lead .m { margin-top: 12px; }
-.pd .lead .reacts { margin-top: 14px; }
-.pd .reacts { display: flex; align-items: center; flex-wrap: wrap; gap: 0 18px; margin-top: auto; }
-.pd .re { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font: 400 13px/1 var(--sans); color: #6b6b6b; font-variant-numeric: tabular-nums; }
-.pd .re .e { font-size: 15px; line-height: 1; filter: grayscale(1); opacity: .75; }
+/* a row: meta on the left, the words on the right */
+.pd .row { display: grid; gap: 14px; padding: 22px 0 40px; border-top: 1px solid #e2e2e2; min-width: 0; }
+.pd .row.strong { border-top-color: #000; }
+.pd .side { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; min-width: 0; }
+.pd .no { font: italic 500 22px/1 var(--serif); letter-spacing: 0; color: #000; white-space: nowrap; }
+.pd .side .lbl { flex: 1 1 auto; }
+.pd .tx { max-width: 34em; font: 500 21px/1.38 var(--serif); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+.pd .q { max-width: 19em; font: 500 30px/1.14 var(--serif); letter-spacing: -.005em; text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; margin: 0; }
+.pd h3 { margin: 0; }
+.pd .h { font: italic 500 30px/1 var(--serif); letter-spacing: -.01em; }
+.pd .sub { max-width: 44ch; font-size: 14px; font-weight: 300; line-height: 1.45; color: #333; }
+
+/* reactions: words, not emoji */
+.pd .reacts { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 10px; }
+.pd .re { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 400 12px/1 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+.pd .re b { font-weight: 400; }
 .pd .re:hover { color: #000; }
-.pd .re[aria-pressed=true] { color: #000; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
-.pd .re[aria-pressed=true] .e { opacity: 1; }
-.re.pop .e { animation: pop .4s cubic-bezier(.16, 1, .3, 1); }
-@keyframes pop { 30% { transform: scale(1.3); } 100% { transform: none; } }
-.pd .rep { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -12px; color: #6b6b6b; }
+.pd .re[aria-pressed=true] { color: #000; text-decoration: underline; text-underline-offset: 5px; }
+.pd .re[aria-pressed=true] b { color: #000; }
+.re.pop { animation: pop .45s cubic-bezier(.16, 1, .3, 1); }
+@keyframes pop { 30% { transform: translateY(-3px); } 100% { transform: none; } }
+.pd .rep { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -12px -14px -12px auto; color: #8a8a8a; }
 .pd .rep:hover { color: #000; }
-.pd .lead .rep { margin-left: 0; }
+
+/* nudge into Изнанка, closing ask */
+.pd .nudge { display: grid; gap: 6px; padding: 22px 0 26px; border-top: 1px solid #000; text-decoration: none; }
+.pd .nudge .h { font-size: 26px; }
+.pd .nudge p { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; }
+.pd .nudge:hover p span { text-decoration: underline; text-underline-offset: 4px; }
+.pd .more { display: flex; justify-content: center; padding: 10px 0 30px; }
+.pd .ask { border-top: 1px solid #000; margin-top: 30px; padding-bottom: 20px; }
+.pd .ask .btn { justify-self: start; margin-top: 22px; }
+.pd .empty .btn { justify-self: start; margin-top: 6px; }
+.pd .loading { padding: 28px 0 80px; border-top: 1px solid #000; }
 
 /* Изнанка */
-.pd .inside { border-top: 1px solid #000; padding: 14px 0 48px; }
-.pd .inside h2, .pd .bighead { font: italic 500 34px/1 var(--serif); }
-.pd .inside .rule { max-width: 56ch; margin-top: 8px; font-size: 14px; font-weight: 300; line-height: 1.4; color: #333; }
-.pd .inside blockquote { max-width: 32ch; margin: 26px 0 0; font: 500 26px/1.18 var(--serif); overflow-wrap: anywhere; white-space: pre-line; }
-.pd .inside .m { margin-top: 12px; }
-.meter { display: flex; gap: 3px; margin-top: 22px; max-width: 290px; }
+.meter { display: flex; gap: 3px; max-width: 290px; margin-top: 18px; }
 .meter i { flex: 1; height: 2px; background: #ddd; }
 .meter i.on { background: #000; }
-.tally { margin-top: 8px; }
-.pd .vote { display: flex; gap: 8px; margin-top: 20px; max-width: 460px; }
-.pd .vote .vb { flex: 1 1 0; min-width: 0; }
+.pd .vote { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 460px; margin-top: 18px; }
+.pd .pass { justify-self: start; margin-top: 2px; color: #6b6b6b; }
+.pd .left { margin-top: 6px; }
 
 /* Топ, Мои */
-.pd .page { border-top: 1px solid #000; padding: 14px 0 40px; }
-.pd .page .sub { max-width: 56ch; margin: 8px 0 26px; font-size: 14px; font-weight: 300; line-height: 1.4; color: #333; }
-.pd .page h2.bighead[style] { font-size: 30px !important; margin: 40px 0 14px !important; }
-.pd .weekly { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; margin-bottom: 20px; }
-.pd .weekly .mood { font: 500 13px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; filter: grayscale(1); }
-.pd .mine { max-width: 760px; }
-.pd .mine li { border-top: 1px solid #000; padding: 12px 0 22px; display: grid; gap: 8px; }
-.pd .mine .m { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.mine .s { color: #000; }
-.mine .s.pending { color: #6b6b6b; }
-.mine .s.published { font-weight: 500; }
-.mine .s.rejected { color: #6b6b6b; font-style: italic; text-transform: none; letter-spacing: 0; font-size: 13px; }
-.pd .mine p.tx { font-size: 19px; color: #222; }
-.pd .mine li > .lbl:last-child { color: #6b6b6b !important; }
-.pd .empty { border-top: 1px solid #000; padding: 22px 0 48px; }
-.pd .empty h3 { margin: 0 0 8px; font: 500 26px/1.15 var(--serif); }
-.pd .empty p { max-width: 46ch; margin: 0 0 20px; font-size: 14px; font-weight: 300; line-height: 1.4; color: #333; }
-.pd p.empty { padding: 22px 0 48px; }
-.pd .more { display: flex; justify-content: center; padding: 14px 0 40px; border-top: 1px solid #000; }
+.pd .sec { margin-top: 56px; padding-bottom: 18px; }
+.pd .sec .h { font-size: 30px; }
+.pd .s-published { color: #000; font-weight: 500; }
+.pd .s-rejected { text-transform: none; letter-spacing: 0; font-size: 13px; font-style: italic; }
 
-/* write */
-.write { margin: 0 var(--pf-gutter); border-top: 1px solid #000; padding: 14px 0 56px; }
-.pd .write h2 { margin-top: 10px; font: 500 21px/1.15 var(--sans); text-transform: uppercase; }
-.pd .write .why { margin-top: 10px; max-width: 40ch; font-size: 14px; font-weight: 300; line-height: 1.4; color: #333; }
-.form { position: relative; margin-top: 22px; }
-.pd .rubs { display: flex; flex-wrap: wrap; gap: 0 16px; margin-bottom: 10px; }
-.pd .rub { min-height: 40px; font: 500 19px/1.2 var(--serif); }
-.pd .rub:hover, .pd .rub[aria-pressed=true] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.pd textarea { display: block; width: 100%; min-height: 180px; resize: vertical; padding: 14px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font: 400 17px/1.45 var(--sans); outline: none; }
-.pd textarea:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
-.pd textarea::placeholder { color: #8a8a8a; }
-.pd .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; }
-.checks li { display: inline-flex; align-items: center; gap: 5px; font: 400 11px/1.3 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #9a9a9a; }
+/* ---------- full-screen panels: write, rules ---------- */
+.panel { position: fixed; inset: 0; z-index: 1001; overflow-y: auto; overscroll-behavior: contain; background: #fff; color: #000; font-family: var(--sans); animation: fade .2s; }
+.panel[hidden] { display: none; }
+.panel-top { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; padding: env(safe-area-inset-top) 16px 0; background: #fff; }
+.panel-top .tlink { min-height: 52px; gap: 8px; }
+.panel-in { max-width: 680px; margin: 0 auto; padding: 4px 20px calc(48px + env(safe-area-inset-bottom)); }
+.panel h2 { margin: 0; font: italic 500 36px/1.05 var(--serif); letter-spacing: -.01em; }
+.panel .why { margin: 12px 0 0; max-width: 46ch; font-size: 14px; font-weight: 300; line-height: 1.45; color: #333; }
+.panel .why a { color: #000; text-decoration: underline; text-underline-offset: 3px; }
+.form { margin-top: 30px; }
+.panel .rubs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 22px; padding: 0; border: 0; }
+.panel .rubs legend { padding: 0; }
+.panel .rub { min-height: 44px; padding: 0 14px; border: 1px solid #000; background: #fff; color: #000; font: 500 18px/1 var(--serif); cursor: pointer; }
+.panel .rub:hover { background: #f1f1f1; }
+.panel .rub[aria-pressed=true] { background: #000; color: #fff; }
+.panel textarea { display: block; width: 100%; min-height: 230px; resize: vertical; margin-top: 8px; padding: 14px 16px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font: 500 20px/1.4 var(--serif); outline: none; caret-color: #000; }
+.panel textarea:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.panel textarea::placeholder { color: #767676; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+.checks li { display: inline-flex; align-items: center; gap: 6px; font: 400 11px/1.3 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #8a8a8a; }
 .checks li svg { width: 13px; height: 13px; stroke-width: 2; }
 .checks li.ok { color: #000; }
 .checks li.bad { color: #000; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .checks li.warn { color: #000; font-weight: 500; }
-.cfoot { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin-top: 16px; }
-.pd .hint { font-size: 14px; line-height: 1.4; color: #333; min-height: 1.4em; }
+.cfoot { display: grid; gap: 16px; margin-top: 18px; }
+.hint { margin: 0; min-height: 1.45em; font-size: 14px; line-height: 1.45; color: #333; }
 .hint b { color: #000; font-weight: 500; }
-.pd .count { margin-top: 4px; font-variant-numeric: tabular-nums; }
-.done h3 { margin: 10px 0 8px; font: 500 21px/1.15 var(--sans); text-transform: uppercase; }
-.pd .done p { max-width: 52ch; font-size: 15px; line-height: 1.4; color: #333; }
-.done .row { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 14px; }
-.help { margin-top: 18px; padding: 14px 16px; border: 1px solid #000; font-size: 14px; line-height: 1.4; }
-.help b { display: block; margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: .03em; font-size: 12px; }
-.closer { display: none; }
-.pd .why a { text-decoration: underline; text-underline-offset: 3px; }
+.count { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.done h3 { margin: 0 0 10px; font: italic 500 36px/1.05 var(--serif); }
+.done .lbl { display: block; margin-bottom: 14px; }
+.done p { max-width: 46ch; margin: 0; font-size: 15px; line-height: 1.45; color: #333; }
+.done .row2 { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 20px; }
+.help { margin-top: 22px; padding: 14px 16px; border: 1px solid #000; font-size: 14px; line-height: 1.45; }
+.help b { display: block; margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
 
-/* rules */
-.rules { margin: 0 var(--pf-gutter); border-top: 1px solid #000; padding: 14px 0 64px; display: grid; gap: 40px; }
-.pd .rules h2 { margin-bottom: 14px; font: italic 500 30px/1 var(--serif); }
-.pd .rules ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-.rules li { counter-increment: s; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid #e2e2e2; font-size: 14px; font-weight: 300; line-height: 1.4; color: #333; }
-.rules li::before { content: counter(s, decimal-leading-zero); font: 400 11px/1.75 var(--sans); letter-spacing: .05em; color: #000; }
-.rules li b { display: block; margin-bottom: 2px; font: 500 13px/1.3 var(--sans); letter-spacing: .03em; text-transform: uppercase; color: #000; }
-.pd .rules .note { margin-top: 14px; font-size: 13px; line-height: 1.4; color: #6b6b6b; }
-.rules li span { filter: grayscale(1); }
-.rules .note b { color: #000; font-weight: 500; }
+.panel ol, .panel ul.rl { margin: 18px 0 0; padding: 0; list-style: none; }
+.panel ol { counter-reset: s; }
+.panel ol li, .panel ul.rl li { padding: 14px 0; border-top: 1px solid #e2e2e2; font-size: 15px; font-weight: 300; line-height: 1.45; color: #333; }
+.panel ol li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); }
+.panel ol li::before { content: counter(s); font: italic 500 20px/1.1 var(--serif); color: #000; }
+.panel li b { display: block; margin-bottom: 2px; font: 500 13px/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: #000; }
+.panel .rules-h2 { margin-top: 56px; }
+.panel .note { margin: 14px 0 0; font-size: 14px; line-height: 1.45; color: #555; }
+.panel .note b { color: #000; font-weight: 500; }
 
-/* report sheet, toast */
-.sheet-bg { position: fixed; inset: 0; z-index: 1001; background: rgb(0 0 0 / .35); animation: fade .2s; }
-.sheet { position: fixed; z-index: 1002; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 18px 20px 12px; background: #fff; color: #000; border: 1px solid #000; animation: fade .2s; font-family: var(--sans); }
-.sheet h3 { margin: 10px 0 12px; font: 500 26px/1.1 var(--serif); }
-.sheet .opt { display: block; width: 100%; min-height: 48px; padding: 0; border: 0; border-top: 1px solid #e2e2e2; background: none; text-align: left; font: 500 19px/1.2 var(--serif); color: #000; cursor: pointer; }
+/* ---------- report sheet, toast ---------- */
+.sheet-bg { position: fixed; inset: 0; z-index: 1002; background: rgb(0 0 0 / .3); animation: fade .2s; }
+.sheet { position: fixed; z-index: 1003; left: 0; right: 0; bottom: 0; max-height: 90%; overflow: auto; padding: 22px 20px calc(10px + env(safe-area-inset-bottom)); background: #fff; color: #000; border-top: 1px solid #000; font-family: var(--sans); animation: rise .28s cubic-bezier(.16, 1, .3, 1); }
+.sheet h3 { margin: 6px 0 14px; font: italic 500 28px/1.1 var(--serif); }
+.sheet .opt { display: block; width: 100%; min-height: 52px; padding: 0; border: 0; border-top: 1px solid #e2e2e2; background: none; text-align: left; font: 500 20px/1.2 var(--serif); color: #000; cursor: pointer; }
 .sheet .opt:hover { text-decoration: underline; text-underline-offset: 4px; }
-.sheet .cancel { margin-top: 4px; }
+.sheet .cancel { margin-top: 4px; color: #6b6b6b; }
 @keyframes fade { from { opacity: 0; } }
-.toast { position: fixed; z-index: 1003; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 13px 18px; background: #000; color: #fff; font: 400 13px/1.3 var(--sans); letter-spacing: .03em; text-transform: uppercase; text-align: center; animation: fade .2s; }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+.toast { position: fixed; z-index: 1004; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 14px 18px; background: #000; color: #fff; font: 400 13px/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; text-align: center; animation: fade .2s; }
 
-@media (max-width: 640px) {
-  .write { display: none; }
-  .write.sheetopen { display: block; position: fixed; z-index: 1001; inset: 0; margin: 0; overflow: auto; overscroll-behavior: contain; background: #fff; padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); border: 0; animation: fade .2s; }
-  .write.sheetopen .closer { display: flex; position: fixed; right: 12px; top: calc(10px + env(safe-area-inset-top)); width: 44px; height: 44px; border: 1px solid #000; background: #fff; align-items: center; justify-content: center; cursor: pointer; z-index: 2; }
-  .pd .write.sheetopen h2 { padding-right: 52px; }
-  .write.sheetopen .why { display: none; }
-  .pd .vote { flex-direction: column; }
-  .pd .vote .vb { flex: none; }
-}
 @media (min-width: 641px) {
   .pd .pd-cta { width: auto; }
-  .cfoot { flex-direction: row; align-items: flex-end; justify-content: space-between; }
-  .pd .send { flex: none; }
+  .sheet { left: 50%; right: auto; top: 50%; bottom: auto; width: 440px; transform: translate(-50%, -50%); border: 1px solid #000; padding-bottom: 12px; animation: fade .2s; }
+  .cfoot { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .panel-top { padding: 12px 32px 0; }
+  .panel-in { padding-top: 24px; }
+  .panel h2, .done h3 { font-size: 48px; }
 }
+/* from tablet up: a spine at the middle of the page, like the homepage intro */
 @media (min-width: 768px) {
-  .pd .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pd .weekly { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pd .fgroup { flex-wrap: wrap; }
-  .pd .fgroup::before { flex: 0 0 120px; }
-  .pd .filters { gap: 4px; }
-  .pd .lead .q, .pd .inside blockquote { font-size: 32px; }
-  .write { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
-  .form { margin-top: 0; }
+  .pd .row { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: 28px; padding: 26px 0 52px; }
+  .pd .side { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pd .side .lbl { flex: none; }
+  .pd .rep { margin: 0 0 0 -13px; }
+  .pd .tx { font-size: 23px; }
+  .pd .q { font-size: 38px; }
+  .pd .h { font-size: 34px; }
+  .pd .bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: 28px; align-items: center; }
+  .pd .rubl { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+  .pd .nudge { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: 28px; align-items: baseline; }
 }
 @media (min-width: 1024px) {
-  .pd .pf-intro { padding-bottom: 60px; }
-  .pd-side { margin-top: 36px; flex: 0 0 440px; }
-  .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
-  .pd .inside > *, .pd .page > .empty { max-width: 760px; }
-  .pd .inside .meter { max-width: 290px; }
-  .pd .inside .vote { max-width: 460px; }
+  .pd .pf-intro { padding-bottom: 80px; }
+  .pd .pd-title { font-size: 52px; }
+  .pd-side { margin-top: 0; flex: 0 0 calc(50% - 14px); }
+  .pd .pd-cta { margin-top: 26px; }
+  .pd .row, .pd .bar, .pd .nudge { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pd .q { font-size: 44px; }
+  .pd .sec { margin-top: 88px; }
+  .pd .sec .h { font-size: 40px; }
 }
-@media (min-width: 1200px) {
-  .pd .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pd .weekly { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (prefers-reduced-motion: reduce) { .pd *, .sheet, .sheet-bg, .toast { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pd *, .panel, .sheet, .sheet-bg, .toast { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -215,80 +214,81 @@ body { overflow-x: clip; }
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
-<main class="pf pd">
+<main class="pf pd" id="main">
   <section class="pf-intro">
     <div class="pf-statement">
-      <h1 class="pd-kicker">Подслушано</h1>
-      <p><span>Анонимные истории из жизни в Нью-Йорке. Работа, любовь, соседи, сабвей — всё, что не расскажешь под своим именем. Читай, ставь реакции и решай вместе со всеми, что попадёт в ленту.</span></p>
-      <p class="pf-note">Мы не храним ни имени, ни почты, ни IP. Новая история сначала проходит Изнанку, потом редактора.</p>
+      <h1 class="pd-title">Подслушано</h1>
+      <p><span>Анонимные истории из жизни в Нью-Йорке. Работа, любовь, соседи, сабвей — всё, что не расскажешь под своим именем.</span></p>
+      <p class="pf-note">Без имени, почты и IP. Новую историю сначала читают в Изнанке, потом редактор. <a href="#rules">Правила</a></p>
     </div>
     <div class="pd-side">
       <nav class="pd-views" aria-label="Подслушано" id="views">
-        <a href="#feed" data-v="feed">Лента</a><a href="#inside" data-v="inside">Изнанка<i id="vinside"></i></a><a href="#top" data-v="top">Топ</a><a href="#me" data-v="me">Мои истории</a><a href="#rules">Правила</a>
+        <a href="#feed" data-v="feed">Лента</a><a href="#inside" data-v="inside">Изнанка<i id="vinside"></i></a><a href="#top" data-v="top">Топ</a><a href="#me" data-v="me">Мои</a>
       </nav>
-      <button type="button" class="pd-cta" data-compose>Рассказать историю</button>
+      <button type="button" class="btn pd-cta" data-compose>Рассказать историю</button>
     </div>
   </section>
 
   <div class="pd-stage" id="view" tabindex="-1"></div>
-
-  <section class="write" id="write">
-    <div>
-      <span class="tape">Расскажи свой секрет</span>
-      <h2>Никто не узнает, что это про тебя</h2>
-      <p class="why">История сначала уходит в Изнанку, где её оценивают читатели, потом — к редактору. Читатели не видят, кто автор. <a href="#rules">Правила</a></p>
-    </div>
-    <form class="form" id="compose" novalidate>
-      <button type="button" class="closer" data-close aria-label="Закрыть"><svg class="ico"><use href="#i-x"/></svg></button>
-      <div id="cform">
-        <div class="rubs" role="group" aria-label="Рубрика" id="rubs"></div>
-        <label for="wtext" style="position:absolute;left:-9999px">Твоя история</label>
-        <textarea id="wtext" maxlength="1400" placeholder="Однажды на работе я перепутал чат и отправил начальнику…"></textarea>
-        <ul class="checks" id="checks" aria-live="polite"></ul>
-        <div class="cfoot"><div><p class="hint" id="hint">Выбери рубрику и расскажи, что случилось.</p><p class="count lbl" id="count">0 / 1200</p></div><button class="send" id="send" type="submit" disabled>В Изнанку <svg class="ico"><use href="#i-arrow"/></svg></button></div>
-      </div>
-      <div class="done" id="cdone" hidden></div>
-    </form>
-  </section>
-
-  <section class="rules" id="rules">
-    <div>
-      <h2>Как это работает</h2>
-      <ol>
-        <li><span><b>Пишешь историю</b>Выбираешь рубрику и рассказываешь, что случилось. Читатели не видят, кто автор.</span></li>
-        <li><span><b>Автопроверка</b>Пока пишешь, страница сверяет текст с правилами и подсказывает, что поправить.</span></li>
-        <li><span><b>Изнанка</b>Новые истории сначала попадают сюда. Читатели голосуют «В ленту» или «Не то». 10 голосов «за» и больше 70% одобрения — история уходит к редактору.</span></li>
-        <li><span><b>Редактор</b>Финальную проверку делает редакция, после неё история выходит в ленту.</span></li>
-        <li><span><b>Лента</b>Реагируй: 😂 смешно, 🥲 грустно, 😱 жесть, ❤️ тепло. Сортируй и фильтруй по рубрике и настроению.</span></li>
-        <li><span><b>Секрет дня</b>Каждый вечер в 21:00 выходит лучшая история за сутки. По воскресеньям — топ недели по каждой эмоции.</span></li>
-      </ol>
-    </div>
-    <div>
-      <h2>Правила</h2>
-      <ol>
-        <li><span><b>Без имён и примет</b>Никаких ФИО, ников, названий групп или должностей, по которым можно узнать человека. Пиши «коллега», «сосед», «одногруппница».</span></li>
-        <li><span><b>Без контактов и ссылок</b>Телефоны, почта, @ники, сайты и реклама запрещены.</span></li>
-        <li><span><b>Без травли и ненависти</b>Нельзя оскорблять, угрожать, унижать или дискриминировать по любому признаку.</span></li>
-        <li><span><b>Без опасного контента</b>Запрещены призывы к насилию, инструкции, как причинить вред, и пропаганда самоповреждения.</span></li>
-        <li><span><b>Только своё</b>Пиши свою историю, без копипаста и чужих постов.</span></li>
-        <li><span><b>Коротко и по-человечески</b>От 40 до 1200 знаков, без мата и капслока.</span></li>
-        <li><span><b>До 3 историй в сутки</b></span></li>
-      </ol>
-      <p class="note"><b>Анонимность.</b> Читатели не узнают, кто автор. Редакция может ограничить подачу тем, кто нарушает правила.</p>
-      <p class="note"><b>Нарушения.</b> Такую историю не публикуем, при повторных нарушениях закрываем подачу. Видишь нарушение в ленте — нажми флажок под историей.</p>
-      <p class="note"><b>Если тебе плохо.</b> В США можно позвонить или написать на 988 — бесплатная круглосуточная линия помощи.</p>
-    </div>
-  </section>
 </main>
 
 <div id="footer"></div>
+
+<section class="panel" id="write" role="dialog" aria-modal="true" aria-labelledby="write-h" hidden>
+  <div class="panel-top"><button type="button" class="tlink" data-close>Закрыть <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="panel-in">
+    <form class="form-wrap" id="compose" novalidate>
+      <div id="cform">
+        <h2 id="write-h">Расскажи свою историю</h2>
+        <p class="why">Никто не узнает, что это ты. Сначала её прочитают в Изнанке, потом редактор. <a href="#rules">Правила</a></p>
+        <div class="form">
+          <fieldset class="rubs" id="rubs"><legend class="lbl">О чём она</legend></fieldset>
+          <label for="wtext" class="lbl">Что случилось</label>
+          <textarea id="wtext" maxlength="1400" placeholder="Однажды на работе я перепутал чат и отправил начальнику…"></textarea>
+          <ul class="checks" id="checks" aria-live="polite"></ul>
+          <div class="cfoot"><div><p class="hint" id="hint">Выбери, о чём история, и расскажи, что случилось.</p><p class="count lbl" id="count">0 / 1200</p></div><button class="btn" id="send" type="submit" disabled>В Изнанку <svg class="ico"><use href="#i-arrow"/></svg></button></div>
+        </div>
+      </div>
+      <div class="done" id="cdone" hidden></div>
+    </form>
+  </div>
+</section>
+
+<section class="panel" id="rules" role="dialog" aria-modal="true" aria-labelledby="rules-h" hidden>
+  <div class="panel-top"><button type="button" class="tlink" data-close>Закрыть <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="panel-in">
+    <h2 id="rules-h">Как это работает</h2>
+    <ol>
+      <li><span><b>Пишешь историю</b>Выбираешь, о чём она, и рассказываешь, что случилось. Читатели не видят, кто автор.</span></li>
+      <li><span><b>Автопроверка</b>Пока пишешь, страница сверяет текст с правилами и подсказывает, что поправить.</span></li>
+      <li><span><b>Изнанка</b>Новые истории сначала попадают сюда. Читатели голосуют «В ленту» или «Не то». 10 голосов «за» и больше 70% одобрения — история уходит к редактору.</span></li>
+      <li><span><b>Редактор</b>Финальную проверку делает редакция, после неё история выходит в ленту.</span></li>
+      <li><span><b>Лента</b>Отмечай, что чувствуешь: смешно, грустно, жесть, тепло. Сортируй по настроению и рубрике.</span></li>
+      <li><span><b>Секрет дня</b>Каждый вечер в 21:00 выходит лучшая история за сутки. По воскресеньям — топ недели по каждой эмоции.</span></li>
+    </ol>
+    <h2 class="rules-h2">Правила</h2>
+    <ul class="rl">
+      <li><b>Без имён и примет</b>Никаких ФИО, ников, названий групп или должностей, по которым можно узнать человека. Пиши «коллега», «сосед», «одногруппница».</li>
+      <li><b>Без контактов и ссылок</b>Телефоны, почта, @ники, сайты и реклама запрещены.</li>
+      <li><b>Без травли и ненависти</b>Нельзя оскорблять, угрожать, унижать или дискриминировать по любому признаку.</li>
+      <li><b>Без опасного контента</b>Запрещены призывы к насилию, инструкции, как причинить вред, и пропаганда самоповреждения.</li>
+      <li><b>Только своё</b>Пиши свою историю, без копипаста и чужих постов.</li>
+      <li><b>Коротко и по-человечески</b>От 40 до 1200 знаков, без мата и капслока.</li>
+      <li><b>До 3 историй в сутки</b></li>
+    </ul>
+    <p class="note"><b>Анонимность.</b> Читатели не узнают, кто автор. Редакция может ограничить подачу тем, кто нарушает правила.</p>
+    <p class="note"><b>Нарушения.</b> Такую историю не публикуем, при повторных нарушениях закрываем подачу. Видишь нарушение в ленте — нажми флажок рядом с историей.</p>
+    <p class="note"><b>Если тебе плохо.</b> В США можно позвонить или написать на 988 — бесплатная круглосуточная линия помощи.</p>
+  </div>
+</section>
 
 <script>
 (function () {
   'use strict';
   var API = 'https://osglfybsbugwmhadlpvm.supabase.co', KEY = 'sb_publishable_L_cFIJO80f2XDw8Vr70Xeg_JokEtun8';
   var RUB = { work: 'Работа', love: 'Любовь', study: 'Учёба', city: 'Город', family: 'Семья', weird: 'Странное' };
-  var MOOD = { laugh: ['😂', 'Смешно'], sad: ['🥲', 'Грустно'], shock: ['😱', 'Жесть'], warm: ['❤️', 'Тепло'] };
+  // [word on a reaction, name of the mood filter]
+  var MOOD = { laugh: ['Смешно', 'Самое смешное'], sad: ['Грустно', 'Самое грустное'], shock: ['Жесть', 'Самая жесть'], warm: ['Тепло', 'Самое тёплое'] };
   var SORT = [['hot', 'Горячее'], ['new', 'Свежее'], ['week', 'Лучшее за неделю'], ['all', 'За всё время']];
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -325,9 +325,28 @@ body { overflow-x: clip; }
     return r;
   }
 
+  // ---- panels (write, rules): full screen, the page behind goes inert
+  var shut = [$('#intro'), $('#main'), $('#footer')], openPanel = null, opener = null;
+  function showPanel(id, from) {
+    var p = document.getElementById(id); if (!p) return;
+    if (openPanel && openPanel !== p) openPanel.hidden = true; else if (!openPanel) opener = from || document.activeElement;
+    openPanel = p; p.hidden = false; p.scrollTop = 0;
+    document.documentElement.classList.add('locked'); shut.forEach(function (x) { if (x) x.inert = true; });
+    var f = id === 'write' && !$('#cform').hidden ? (st.rub ? ta : $('#rubs .rub')) : p.querySelector('[data-close]');
+    setTimeout(function () { f.focus({ preventScroll: true }); }, 60);
+  }
+  function hidePanel() {
+    if (!openPanel) return;
+    openPanel.hidden = true; openPanel = null;
+    document.documentElement.classList.remove('locked'); shut.forEach(function (x) { if (x) x.inert = false; });
+    if (/^#(rules|write)$/.test(location.hash)) history.replaceState(null, '', st.view === 'feed' ? location.pathname + location.search : '#' + st.view);
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null;
+  }
+  [].forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', hidePanel); });
+
   // ---- composer
-  var compose = $('#compose'), write = $('#write'), ta = $('#wtext');
-  $('#rubs').innerHTML = Object.keys(RUB).map(function (k) { return '<button type="button" class="rub" data-rub="' + k + '" aria-pressed="false">' + RUB[k] + '</button>'; }).join('');
+  var compose = $('#compose'), ta = $('#wtext');
+  $('#rubs').insertAdjacentHTML('beforeend', Object.keys(RUB).map(function (k) { return '<button type="button" class="rub" data-rub="' + k + '" aria-pressed="false">' + RUB[k] + '</button>'; }).join(''));
   ta.value = store('auf-w-draft') || '';
   function paintChecks() {
     var c = checkText(ta.value), empty = !ta.value.trim();
@@ -335,7 +354,7 @@ body { overflow-x: clip; }
     var s = function (k) { return empty ? '' : c.bad[k] ? 'bad' : 'ok'; };
     $('#checks').innerHTML = item(empty ? '' : c.name ? 'warn' : 'ok', 'Без имён') + item(s('contacts'), 'Без контактов') + item(s('tone'), 'Без мата и капса') + item(s('len'), '40–1200 знаков');
     var first = c.bad.contacts || c.bad.tone || (c.len > 0 && c.bad.len);
-    $('#hint').innerHTML = !st.rub ? 'Выбери рубрику.' : empty ? 'Расскажи, что случилось.' : first ? esc(first) + '.' : c.name ? 'Похоже на имя: <b>«' + esc(c.name) + '»</b>. Если это человек, замени на «коллега», «сосед», «подруга».' : 'Проверка правил: всё в порядке.';
+    $('#hint').innerHTML = !st.rub ? 'Выбери, о чём история.' : empty ? 'Расскажи, что случилось.' : first ? esc(first) + '.' : c.name ? 'Похоже на имя: <b>«' + esc(c.name) + '»</b>. Если это человек, замени на «коллега», «сосед», «подруга».' : 'По правилам всё в порядке.';
     $('#count').textContent = c.len + ' / 1200';
     $('#send').disabled = st.busy || !st.rub || !!(c.bad.len || c.bad.contacts || c.bad.tone);
     store('auf-w-draft', ta.value);
@@ -349,87 +368,105 @@ body { overflow-x: clip; }
     act({ action: 'submit', rubric: st.rub, text: ta.value }).then(function (r) {
       ta.value = ''; store('auf-w-draft', ''); st.mine = null; st.inside = null; loadInside();
       $('#cform').hidden = true; var d = $('#cdone'); d.hidden = false;
-      d.innerHTML = '<span class="tape">История №' + r.n + '</span><h3>Ушла в Изнанку</h3><p>Читатели решат, пускать ли её в ленту. Статус видно во вкладке «Мои истории» на этом устройстве.</p>'
+      d.innerHTML = '<h3 tabindex="-1">Ушла в Изнанку</h3><span class="lbl">История №' + r.n + '</span><p>Читатели решат, пускать ли её в ленту. Статус видно в разделе «Мои» на этом устройстве.</p>'
         + (help || r.help ? '<div class="help"><b>Если тебе сейчас тяжело</b>Позвони или напиши на 988 — бесплатная круглосуточная линия помощи в США. Ты не один.</div>' : '')
-        + '<div class="row"><button type="button" class="tlink" data-again>Рассказать ещё ' + ico('arrow') + '</button><a class="tlink" href="#me">Мои истории ' + ico('arrow') + '</a></div>';
+        + '<div class="row2"><a class="tlink" href="#me">Мои истории ' + ico('arrow') + '</a><button type="button" class="tlink" data-again>Рассказать ещё</button></div>';
+      d.querySelector('h3').focus();
     }).catch(function (err) { toast(err.message); }).then(function () { st.busy = false; $('#send').innerHTML = 'В Изнанку ' + ico('arrow'); paintChecks(); });
   });
   compose.addEventListener('click', function (e) {
     if (e.target.closest('[data-again]')) { $('#cdone').hidden = true; $('#cform').hidden = false; ta.focus(); }
-    if (e.target.closest('[data-close]')) write.classList.remove('sheetopen');
   });
   document.addEventListener('click', function (e) {
-    if (e.target.closest('#cdone a[href="#me"]')) write.classList.remove('sheetopen');
-    if (!e.target.closest('[data-compose]')) return;
-    if (innerWidth <= 640) { write.classList.add('sheetopen'); setTimeout(function () { ta.focus(); }, 250); }
-    else { write.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { ta.focus(); }, 500); }
+    var c = e.target.closest('[data-compose]');
+    if (c) { if ($('#cdone').hidden === false && !st.busy) { $('#cdone').hidden = true; $('#cform').hidden = false; } showPanel('write', c); return; }
+    // a link inside a panel to a view closes the panel (the hash change does the rest)
+    var l = e.target.closest('.panel a[href="#me"]'); if (l) hidePanel();
   });
   paintChecks();
 
   // ---- a story
+  function meta(w, extra) { return '<span class="lbl">' + [extra, RUB[w.rubric], ago(w.at)].filter(Boolean).join(' · ') + '</span>'; }
+  function flag(w) { return '<button type="button" class="rep" data-report="' + w.n + '" aria-label="Пожаловаться на историю №' + w.n + '" title="Пожаловаться">' + ico('flag') + '</button>'; }
   function reactsHtml(w) {
     var mine = st.reacts[w.n] || {};
-    return '<div class="reacts">' + Object.keys(MOOD).map(function (k) { return '<button type="button" class="re" data-react="' + k + '" data-n="' + w.n + '" aria-pressed="' + !!mine[k] + '" aria-label="' + MOOD[k][1] + ', ' + (w[k] || 0) + '"><span class="e">' + MOOD[k][0] + '</span>' + (w[k] || 0) + '</button>'; }).join('') + '<button type="button" class="rep" data-report="' + w.n + '" aria-label="Пожаловаться" title="Пожаловаться">' + ico('flag') + '</button></div>';
+    return '<div class="reacts">' + Object.keys(MOOD).map(function (k) { var c = w[k] || 0; return '<button type="button" class="re" data-react="' + k + '" data-n="' + w.n + '" aria-pressed="' + !!mine[k] + '" aria-label="' + MOOD[k][0] + ', ' + c + '">' + MOOD[k][0] + (c ? ' <b>' + c + '</b>' : '') + '</button>'; }).join('') + '</div>';
   }
-  function story(w) { return '<article class="st"><p class="m lbl"><span class="tape">' + (RUB[w.rubric] || '') + '</span><span>№' + w.n + '</span><span>' + ago(w.at) + '</span></p><p class="tx">' + esc(w.body) + '</p>' + reactsHtml(w) + '</article>'; }
-  function lead(w, label) { return '<article class="lead"><span class="tape b">' + (label || 'Секрет дня') + '</span><p class="q">' + esc(w.body) + '</p><p class="m lbl">' + (RUB[w.rubric] || '') + ' · №' + w.n + ' · ' + ago(w.at) + '</p>' + reactsHtml(w) + '</article>'; }
+  function story(w) { return '<article class="row st"><div class="side"><span class="no">№' + w.n + '</span>' + meta(w) + flag(w) + '</div><div><p class="tx">' + esc(w.body) + '</p>' + reactsHtml(w) + '</div></article>'; }
+  function lead(w) { return '<article class="row strong lead"><div class="side"><h2 class="h">Секрет дня</h2>' + meta(w, '№' + w.n) + flag(w) + '</div><div><p class="q">' + esc(w.body) + '</p>' + reactsHtml(w) + '</div></article>'; }
   function meter(up) { var h = '<div class="meter" aria-label="Голосов «за»: ' + up + ' из 10">'; for (var i = 0; i < 10; i++) h += '<i class="' + (i < up ? 'on' : '') + '"></i>'; return h + '</div>'; }
-  function insideBlock(full) {
-    var it = st.inside && st.inside.items, w = it && it.filter(function (x) { return !st.votes[x.n]; })[0];
-    var head = '<h2>Изнанка</h2><p class="rule">Новые истории до ленты. Голосуй: 10 голосов «за» и больше 70% одобрения — история уходит к редактору.' + (st.inside && st.inside.count ? ' Сейчас здесь: ' + st.inside.count + '.' : '') + '</p>';
-    if (!st.inside) return full ? '<section class="inside">' + head + '<p class="tally lbl">Загружаем…</p></section>' : '';
-    if (!w) return '<section class="inside">' + head + '<p class="tally lbl" style="margin-top:28px">' + (st.inside.count ? 'Ты проголосовал за все истории. Загляни позже.' : 'Пока тихо. Расскажи первую историю.') + '</p>' + (st.inside.count ? '' : '<div class="vote"><button type="button" class="vb up" data-compose>Рассказать историю</button></div>') + '</section>';
-    return '<section class="inside">' + head + '<blockquote>«' + esc(w.body) + '»</blockquote><p class="m lbl">' + (RUB[w.rubric] || '') + ' · №' + w.n + ' · ' + ago(w.at) + '</p>' + meter(w.up) + '<p class="tally lbl">За — ' + w.up + ' · против — ' + w.down + '</p><div class="vote"><button type="button" class="vb up" data-vote="1" data-n="' + w.n + '">В ленту</button><button type="button" class="vb" data-vote="-1" data-n="' + w.n + '">Не то</button></div>' + (full ? '<button type="button" class="tlink skip" data-skip="' + w.n + '">Пропустить</button>' : '') + '</section>';
+  function waiting() { var it = st.inside && st.inside.items || []; return it.filter(function (x) { return !st.votes[x.n]; }); }
+  function insideView() {
+    var list = waiting(), w = list[0];
+    var side = '<div class="side"><h2 class="h">Изнанка</h2><p class="sub">Новые истории до ленты. 10 голосов «за» и больше 70% одобрения — история уходит к редактору.</p>' + (w ? '<p class="lbl left">Ждут голоса: ' + list.length + '</p>' : '') + '</div>';
+    if (!st.inside) return '<section class="row strong">' + side + '<p class="lbl">Загружаем…</p></section>';
+    if (!w) return '<section class="row strong">' + side + '<div><p class="tx">' + (st.inside.count ? 'Ты проголосовал за все истории. Загляни позже.' : 'Пока тихо. Расскажи первую историю.') + '</p>' + (st.inside.count ? '<a class="tlink" href="#feed">В ленту ' + ico('arrow') + '</a>' : '<button type="button" class="btn" data-compose style="margin-top:18px">Рассказать историю</button>') + '</div></section>';
+    return '<section class="row strong">' + side + '<div><blockquote class="q">«' + esc(w.body) + '»</blockquote><p class="lbl" style="margin-top:14px">' + [RUB[w.rubric], '№' + w.n, ago(w.at)].filter(Boolean).join(' · ') + '</p>' + meter(w.up) + '<p class="lbl" style="margin-top:8px">За — ' + w.up + ' · против — ' + w.down + '</p><div class="vote"><button type="button" class="btn" data-vote="1" data-n="' + w.n + '">В ленту</button><button type="button" class="btn ghost" data-vote="-1" data-n="' + w.n + '">Не то</button></div><button type="button" class="tlink pass" data-skip="' + w.n + '">Пропустить</button></div></section>';
   }
+  function empty(title, text, cta) { return '<div class="row strong empty"><div class="side"><h3 class="h">' + title + '</h3></div><div><p class="sub">' + text + '</p>' + (cta ? '<button type="button" class="btn" data-compose style="margin-top:20px">Рассказать историю</button>' : '') + '</div></div>'; }
 
   // ---- views
   var view = $('#view');
-  function filters() {
-    return '<div class="filters"><div class="fgroup" role="group" aria-label="Сортировка">' + SORT.map(function (s) { return '<button type="button" class="f" data-sort="' + s[0] + '" aria-pressed="' + (st.sort === s[0] && !st.mood) + '">' + s[1] + '</button>'; }).join('') + '</div>'
-      + '<div class="fgroup" role="group" aria-label="Настроение">' + Object.keys(MOOD).map(function (k) { return '<button type="button" class="f" data-mood="' + k + '" aria-pressed="' + (st.mood === k) + '">' + MOOD[k][0] + ' ' + MOOD[k][1] + '</button>'; }).join('') + '</div>'
-      + '<div class="fgroup" role="group" aria-label="Рубрика"><button type="button" class="f" data-rubric="" aria-pressed="' + !st.rubric + '">Все</button>' + Object.keys(RUB).map(function (k) { return '<button type="button" class="f" data-rubric="' + k + '" aria-pressed="' + (st.rubric === k) + '">' + RUB[k] + '</button>'; }).join('') + '</div></div>';
+  function bar() {
+    var cur = st.mood ? 'm:' + st.mood : 's:' + st.sort;
+    var opt = function (v, t) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>'; };
+    return '<div class="bar"><label class="sortw"><span class="vh">Порядок историй</span><select id="sort"><optgroup label="Порядок">' + SORT.map(function (s) { return opt('s:' + s[0], s[1]); }).join('') + '</optgroup><optgroup label="Настроение">' + Object.keys(MOOD).map(function (k) { return opt('m:' + k, MOOD[k][1]); }).join('') + '</optgroup></select></label>'
+      + '<div class="rubl" role="group" aria-label="Рубрика"><button type="button" class="f" data-rubric="" aria-pressed="' + !st.rubric + '">Все</button>' + Object.keys(RUB).map(function (k) { return '<button type="button" class="f" data-rubric="' + k + '" aria-pressed="' + (st.rubric === k) + '">' + RUB[k] + '</button>'; }).join('') + '</div></div>';
   }
+  function nudge() {
+    var n = waiting().length; if (!n) return '';
+    return '<a class="nudge" href="#inside"><span class="h">Изнанка</span><p><span>' + n + ' ' + plural(n, 'новая история ждёт', 'новые истории ждут', 'новых историй ждут') + ' твоего голоса</span>' + ico('arrow') + '</p></a>';
+  }
+  function plural(n, one, few, many) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
   function render() {
-    [].forEach.call(document.querySelectorAll('[data-v]'), function (a) { a.setAttribute('aria-current', a.dataset.v === st.view ? 'page' : 'false'); });
+    [].forEach.call(document.querySelectorAll('[data-v]'), function (a) { if (a.dataset.v === st.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#vinside').textContent = st.inside && st.inside.count ? ' ' + st.inside.count : '';
+    // keep keyboard focus on the same control after a re-render
+    var f = document.activeElement, key = null;
+    if (f && view.contains(f)) key = f.id ? '#' + f.id : f.dataset.react ? '[data-react="' + f.dataset.react + '"][data-n="' + f.dataset.n + '"]' : f.dataset.rubric !== undefined ? '[data-rubric="' + f.dataset.rubric + '"]' : f.dataset.vote ? '[data-vote="' + f.dataset.vote + '"]' : null;
     var h = '';
     if (st.view === 'feed') {
-      h = filters();
+      h = '<h2 class="vh">Лента</h2>' + bar();
       var list = st.feed || [], plain = !st.mood && !st.rubric && st.sort === 'hot';
       var secret = plain && list.filter(function (w) { return w.secret; })[0];
-      if (!st.feed) h += '<p class="empty lbl">Загружаем…</p>';
-      else if (!list.length) h += '<div class="empty"><h3>' + (plain ? 'Лента пока пустая' : 'Под эти фильтры историй нет') + '</h3><p>' + (plain ? 'Истории попадают сюда после Изнанки и редакции. Расскажи свою или помоги отобрать первые.' : 'Сними фильтр или загляни позже.') + '</p><button type="button" class="send" data-compose>Рассказать историю ' + ico('arrow') + '</button></div>';
+      if (!st.feed) h += '<p class="loading lbl">Загружаем…</p>';
+      else if (!list.length) h += empty(plain ? 'Лента пока пустая' : 'Таких историй нет', plain ? 'Истории попадают сюда после Изнанки и редакции. Расскажи свою или помоги отобрать первые.' : 'Сними фильтр или загляни позже.', true);
       else {
+        var rest = list.filter(function (w) { return w !== secret; });
         if (secret) h += lead(secret);
-        h += '<div class="grid">' + list.filter(function (w) { return w !== secret; }).map(story).join('') + '</div>';
-        if (st.more) h += '<div class="more"><button type="button" class="tlink" data-more>Показать ещё ' + ico('arrow') + '</button></div>';
+        if (plain) h += nudge();
+        h += rest.map(story).join('');
+        if (st.more) h += '<div class="more"><button type="button" class="tlink" data-more>Показать ещё</button></div>';
+        h += '<section class="row ask"><div class="side"><h2 class="h">Твоя очередь</h2></div><div><p class="tx">Было что-то, о чём не расскажешь под своим именем?</p><button type="button" class="btn" data-compose>Рассказать историю</button></div></section>';
       }
-      h += insideBlock(false);
     } else if (st.view === 'inside') {
-      h = insideBlock(true);
+      h = insideView();
     } else if (st.view === 'top') {
       var t = st.top;
-      h = '<section class="page"><h2 class="bighead">Топ</h2><p class="sub">Секрет дня выходит каждый вечер в 21:00 по Нью-Йорку. По воскресеньям — лучшие истории недели по каждой эмоции.</p>';
-      if (!t) h += '<p class="empty lbl">Загружаем…</p>';
+      h = '<h2 class="vh">Топ</h2>';
+      if (!t) h += '<p class="loading lbl">Загружаем…</p>';
       else {
-        h += t.secret ? lead(t.secret) : '<div class="empty"><h3>Первый секрет дня впереди</h3><p>Каждый вечер в 21:00 по Нью-Йорку здесь появится лучшая история за сутки.</p></div>';
+        h += t.secret ? lead(t.secret) : empty('Первый секрет дня впереди', 'Каждый вечер в 21:00 по Нью-Йорку здесь появится лучшая история за сутки.');
         var wk = t.weekly || {}, keys = Object.keys(MOOD).filter(function (k) { return wk[k]; });
-        if (keys.length) h += '<h2 class="bighead" style="font-size:clamp(2rem,4vw,3rem);margin:64px 0 30px">Топ недели</h2><div class="weekly">' + keys.map(function (k) { var w = wk[k]; return '<article class="st"><p class="mood">' + MOOD[k][0] + ' ' + MOOD[k][1] + '</p><p class="tx">' + esc(w.body) + '</p><p class="m lbl"><span>№' + w.n + '</span><span>' + (RUB[w.rubric] || '') + '</span></p></article>'; }).join('') + '</div>';
+        if (keys.length) h += '<div class="sec"><h2 class="h">Топ недели</h2></div>' + keys.map(function (k) { var w = wk[k]; return '<article class="row' + (k === keys[0] ? ' strong' : '') + '"><div class="side"><span class="no">' + MOOD[k][0] + '</span>' + meta(w, '№' + w.n) + '</div><div><p class="tx">' + esc(w.body) + '</p></div></article>'; }).join('');
         var old = (t.secrets || []).slice(1);
-        if (old.length) h += '<h2 class="bighead" style="font-size:clamp(2rem,4vw,3rem);margin:64px 0 30px">Прошлые секреты</h2><div class="grid">' + old.map(story).join('') + '</div>';
+        if (old.length) h += '<div class="sec"><h2 class="h">Прошлые секреты</h2></div>' + old.map(story).join('');
+        h += '<p class="sub" style="margin-top:40px">Секрет дня выходит каждый вечер в 21:00 по Нью-Йорку. По воскресеньям — лучшие истории недели по каждой эмоции.</p>';
       }
-      h += '</section>';
     } else if (st.view === 'me') {
-      h = '<section class="page"><h2 class="bighead">Мои истории</h2><p class="sub">Видно только тебе и только на этом устройстве: истории привязаны к анонимному ключу браузера. Если очистить данные сайта, список пропадёт.</p>';
-      if (!st.mine) h += '<p class="empty lbl">Загружаем…</p>';
-      else if (!st.mine.length) h += '<div class="empty"><h3>Ты ещё ничего не рассказал</h3><p>Здесь появятся твои истории со статусом: в Изнанке, у редактора, в ленте.</p><button type="button" class="send" data-compose>Рассказать историю ' + ico('arrow') + '</button></div>';
-      else h += '<ul class="mine">' + st.mine.map(function (w) {
+      h = '<h2 class="vh">Мои истории</h2>';
+      if (!st.mine) h += '<p class="loading lbl">Загружаем…</p>';
+      else if (!st.mine.length) h += empty('Пока ничего', 'Здесь появятся твои истории и что с ними: в Изнанке, у редактора, в ленте.');
+      else h += st.mine.map(function (w, i) {
         var s = w.status === 'pending' ? ['pending', 'В Изнанке · за ' + w.up + ' из 10'] : w.status === 'review' ? ['review', 'У редактора'] : w.status === 'published' ? ['published', w.secret ? 'Секрет дня' : 'В ленте'] : ['rejected', 'Не прошла' + (w.reason ? ' — ' + w.reason : '')];
-        return '<li><p class="m lbl"><span class="tape">' + (RUB[w.rubric] || '') + '</span> <span class="s ' + s[0] + '">' + esc(s[1]) + '</span></p><p class="tx">' + esc(w.body) + (w.body.length >= 160 ? '…' : '') + '</p><p class="lbl" style="color:var(--dim)">№' + w.n + ' · ' + ago(w.at) + '</p></li>';
-      }).join('') + '</ul>';
-      h += '</section>';
+        return '<article class="row' + (i ? '' : ' strong') + '"><div class="side"><span class="no">№' + w.n + '</span><span class="lbl s-' + s[0] + '">' + esc(s[1]) + '</span><span class="lbl">' + [RUB[w.rubric], ago(w.at)].filter(Boolean).join(' · ') + '</span></div><div><p class="tx">' + esc(w.body) + (w.body.length >= 160 ? '…' : '') + '</p></div></article>';
+      }).join('');
+      h += '<p class="sub" style="margin-top:40px">Список видно только тебе и только на этом устройстве: истории привязаны к анонимному ключу браузера. Если очистить данные сайта, он пропадёт.</p>';
     }
     view.innerHTML = h;
+    // the first row of the feed sits right under the bar's line
+    var first = view.querySelector('.bar + .row'); if (first) first.style.borderTopColor = 'transparent';
+    if (key) { var k = view.querySelector(key); if (k) k.focus({ preventScroll: true }); }
   }
 
   // ---- data
@@ -442,11 +479,17 @@ body { overflow-x: clip; }
   function loadMine() { return act({ action: 'mine' }).then(function (r) { st.mine = r.stories || []; (r.votes || []).forEach(function (v) { st.votes[v.id] = v.v; }); (r.reacts || []).forEach(function (x) { (st.reacts[x.id] = st.reacts[x.id] || {})[x.mood] = true; }); render(); }).catch(function () { st.mine = st.mine || []; render(); }); }
 
   // ---- interactions
+  view.addEventListener('change', function (e) {
+    if (e.target.id !== 'sort') return;
+    var v = e.target.value.split(':');
+    if (v[0] === 's') { st.sort = v[1]; st.mood = ''; } else st.mood = v[1];
+    st.feed = null; render(); loadFeed();
+  });
+  var reportFrom = null;
+  function closeSheet() { [].forEach.call(document.querySelectorAll('.sheet,.sheet-bg'), function (x) { x.remove(); }); if (reportFrom && reportFrom.isConnected) reportFrom.focus({ preventScroll: true }); reportFrom = null; }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-sort],[data-mood],[data-rubric],[data-more],[data-react],[data-vote],[data-skip],[data-report],[data-reason],[data-shut]');
+    var t = e.target.closest('[data-rubric],[data-more],[data-react],[data-vote],[data-skip],[data-report],[data-reason],[data-shut]');
     if (!t) return;
-    if (t.dataset.sort) { st.sort = t.dataset.sort; st.mood = ''; st.feed = null; render(); return loadFeed(); }
-    if (t.dataset.mood !== undefined && t.classList.contains('f')) { st.mood = st.mood === t.dataset.mood ? '' : t.dataset.mood; st.feed = null; render(); return loadFeed(); }
     if (t.dataset.rubric !== undefined && t.classList.contains('f')) { st.rubric = t.dataset.rubric; st.feed = null; render(); return loadFeed(); }
     if ('more' in t.dataset) return loadFeed(true);
     if (t.dataset.react) {
@@ -461,25 +504,34 @@ body { overflow-x: clip; }
       return act({ action: 'vote', id: id, v: v }).then(function (r) { toast(r.passed ? 'Твой голос решил: история ушла к редактору' : v > 0 ? 'Голос «В ленту» учтён' : 'Голос «Не то» учтён'); (st.inside && st.inside.items || []).forEach(function (w) { if (w.n === id) { w.up = r.up; w.down = r.down; } }); }).catch(function (err) { delete st.votes[id]; render(); toast(err.message); });
     }
     if (t.dataset.report) {
+      reportFrom = t;
       var bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.dataset.shut = '';
-      var sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Пожаловаться');
-      sh.innerHTML = '<span class="tape">Жалоба · №' + t.dataset.report + '</span><h3>Что не так с историей?</h3>' + ['Есть имена или приметы', 'Контакты, ссылки, реклама', 'Травля или ненависть', 'Опасный контент', 'Чужая история', 'Другое'].map(function (r) { return '<button type="button" class="opt" data-reason="' + esc(r) + '" data-n="' + t.dataset.report + '">' + r + '</button>'; }).join('') + '<button type="button" class="tlink cancel" data-shut>Отмена</button>';
+      var sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'sheet-h');
+      sh.innerHTML = '<span class="lbl">Жалоба на историю №' + esc(t.dataset.report) + '</span><h3 id="sheet-h">Что не так?</h3>' + ['Есть имена или приметы', 'Контакты, ссылки, реклама', 'Травля или ненависть', 'Опасный контент', 'Чужая история', 'Другое'].map(function (r) { return '<button type="button" class="opt" data-reason="' + esc(r) + '" data-n="' + esc(t.dataset.report) + '">' + r + '</button>'; }).join('') + '<button type="button" class="tlink cancel" data-shut>Отмена</button>';
       document.body.appendChild(bg); document.body.appendChild(sh); sh.querySelector('.opt').focus(); return;
     }
     if (t.dataset.reason) { act({ action: 'report', id: +t.dataset.n, reason: t.dataset.reason }).then(function () { toast('Спасибо. Редакция проверит историю'); }).catch(function (err) { toast(err.message); }); }
-    if (t.dataset.reason || 'shut' in t.dataset) { [].forEach.call(document.querySelectorAll('.sheet,.sheet-bg'), function (x) { x.remove(); }); }
+    if (t.dataset.reason || 'shut' in t.dataset) closeSheet();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { [].forEach.call(document.querySelectorAll('.sheet,.sheet-bg'), function (x) { x.remove(); }); write.classList.remove('sheetopen'); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (document.querySelector('.sheet')) closeSheet(); else hidePanel();
+  });
 
-  function route() {
+  function route(ev) {
     var h = (location.hash || '#feed').slice(1);
-    if (h === 'rules' || h === 'write') return;
+    if (h === 'rules' || h === 'write') { showPanel(h); if (!ev) show(); return; }
+    if (openPanel) hidePanel();
     st.view = ['feed', 'inside', 'top', 'me'].indexOf(h) >= 0 ? h : 'feed';
+    show();
+    // a tab tapped far down the page brings its view into sight
+    if (ev && scrollY > view.offsetTop) view.scrollIntoView({ block: 'start' });
+  }
+  function show() {
     render();
     if (st.view === 'feed' && !st.feed) loadFeed();
     if (st.view === 'top' && !st.top) loadTop();
     if (st.view === 'me') loadMine();
-    if (location.hash && innerWidth > 640) { var v = $('#views'); if (v) v.scrollIntoView({ block: 'start' }); }
   }
   addEventListener('hashchange', route);
   route(); loadInside(); loadMine();

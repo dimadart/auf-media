@@ -12,7 +12,7 @@ async function load() {
   const projects = rows.map(n => ({
     slug: n.id,
     title: n.title,
-    image: /^https:\/\//.test(n.image) ? n.image : '',
+    image: /^(https:\/\/|\/assets\/)/.test(n.image) ? n.image : '',
     color: '#000',
     tag: n.published_at ? longDate(n.published_at) : 'Новость',
     services: [],

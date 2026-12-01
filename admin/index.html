@@ -384,7 +384,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
       e.preventDefault();
       var row = { title: form.title.value.trim(), lead: form.lead.value.trim(), body: form.body.value.trim(), image: form.image.value.trim(), link: form.link.value.trim(), published: form.published.checked };
       if (!row.title) { form.title.focus(); return toast('Нужен заголовок'); }
-      if (row.image && !/^https:\/\//.test(row.image)) return toast('Картинка: нужна ссылка https:// или загрузите фото');
+      if (row.image && !/^(https:\/\/|\/assets\/)/.test(row.image)) return toast('Картинка: нужна ссылка https:// или загрузите фото');
       if (row.link && !/^https?:\/\//.test(row.link)) return toast('Ссылка должна начинаться с https://');
       if (row.published && !n.published_at) row.published_at = new Date().toISOString();
       var x = isNew ? await sb.from('news').insert(row) : await sb.from('news').update(row).eq('id', n.id);
