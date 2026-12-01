@@ -32,134 +32,129 @@ function columnCount(width) {
 
 export function mountGrid(root, data) {
   const itemsBySlug = new Map(data.projects.map(item => [item.slug, item]));
-  const getFilter = () => {
-    const slug = new URL(location.href).searchParams.get('filter');
-    return data.filters.find(filter => filter.slug === slug) || null;
-  };
-  let selected = getFilter();
+  const filterBySlug = new Map(data.filters.map(f => [f.slug, f]));
+  const readFormats = () => (new URL(location.href).searchParams.get('filter') || '').split(',').filter(s => filterBySlug.has(s));
+  let formats = readFormats();
   let visible = batchSize;
   let columns = 0;
   let loaded = 0;
   let items = [];
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const videoObserver = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (isIntersecting && !motion.matches) target.play().catch(() => {});
-      else target.pause();
-    }
-  });
+  const getWhen = () => new URL(location.href).searchParams.get('when') || data.defaultWhen || 'all';
+  let when = data.dates ? getWhen() : 'all';
   root.classList.add('pf');
-  root.innerHTML = `<div class="pf-intro"><div class="pf-statement"><p><span>${escapeHtml(data.statement)}</span></p>${data.note ? `<p class="pf-note">${escapeHtml(data.note)}</p>` : ''}
-    ${data.dates ? `<div class="pf-whenbar"><span class="pf-when-l">Когда</span><button class="pf-when" type="button" aria-haspopup="dialog" aria-controls="pf-sheet"><span class="pf-when-v"></span> <span aria-hidden="true">▾</span></button></div>` : ''}</div>
-    ${data.filters.length ? `
-    <nav class="pf-filters" aria-label="Фильтры афиши">
-      <a class="pf-all" data-pf-filter="" href="?" >${data.all}</a>
-      <button class="pf-toggle" type="button" aria-controls="portfolio-filters" aria-expanded="false">${escapeHtml(data.filterLabel || 'Фильтры')} <span aria-hidden="true">+</span></button>
-      <ul id="portfolio-filters">${data.filters.map(f => `<li><a data-pf-filter="${f.slug}" href="?filter=${f.slug}">${f.icon ? `<img class="pf-ico" src="${escapeHtml(f.icon)}" alt="" width="22" height="22">` : ''}${escapeHtml(f.label)}</a></li>`).join('')}</ul>
-    </nav>` : ''}</div><div class="pf-stage"><div class="pf-columns"></div><div class="pf-none" hidden><p>На эти даты пока ничего нет.</p><button type="button" data-when="all">Показать все даты</button></div>${data.projects.length ? '' : `<p class="pf-empty">${escapeHtml(data.empty || 'Пока пусто.')}</p>`}</div>
+  const pickers = (data.filters.length || data.dates) ? `<div class="pf-pick">
+      ${data.filters.length ? `<button class="pf-fmt" type="button" aria-haspopup="dialog"><span class="pf-fmt-v"></span><span class="pf-arrow" aria-hidden="true">→</span></button>` : ''}
+      ${data.dates ? `<button class="pf-when" type="button" aria-haspopup="dialog"><img src="/assets/site/icons/calendar.svg" alt="" width="20" height="20"><span class="pf-when-v"></span><span class="pf-caret" aria-hidden="true">▾</span></button>` : ''}
+    </div>` : '';
+  root.innerHTML = `<div class="pf-intro"><div class="pf-statement"><p><span>${escapeHtml(data.statement)}</span></p>${data.note ? `<p class="pf-note">${escapeHtml(data.note)}</p>` : ''}</div>${pickers}</div>
+    <div class="pf-stage"><div class="pf-columns"></div><div class="pf-none" hidden><p>Под этот выбор пока ничего нет.</p><button type="button" data-reset>Показать всё</button></div>${data.projects.length ? '' : `<p class="pf-empty">${escapeHtml(data.empty || 'Пока пусто.')}</p>`}</div>
     <div class="pf-pager"><button type="button">Показать ещё</button></div>`;
   const grid = root.querySelector('.pf-columns');
   const pager = root.querySelector('.pf-pager button');
-  const toggle = root.querySelector('.pf-toggle');
-  const filterLinks = [...root.querySelectorAll('[data-pf-filter]')];
+  const none = root.querySelector('.pf-none');
+  const fmtValue = root.querySelector('.pf-fmt-v');
+  const whenValue = root.querySelector('.pf-when-v');
+
   function updateColumns(force = false) {
     const count = columnCount(window.innerWidth);
     if (force || count !== columns) {
       columns = count;
       loaded = 0;
-      videoObserver.disconnect();
       grid.replaceChildren();
       grid.style.setProperty('--pf-cols', count);
     }
     const end = Math.min(items.length, visible);
-    for (let i = loaded; i < end; i++) {
-      const col = grid;
-      col.insertAdjacentHTML('beforeend', previewCard(items[i], i < count * 2));
-      const video = col.lastElementChild.querySelector('video');
-      if (video) videoObserver.observe(video);
-    }
+    for (let i = loaded; i < end; i++) grid.insertAdjacentHTML('beforeend', previewCard(items[i], i < count * 2));
     loaded = end;
     pager.hidden = end >= items.length;
   }
-  const getWhen = () => new URL(location.href).searchParams.get('when') || data.defaultWhen || 'all';
-  let when = data.dates ? getWhen() : 'all';
-  const whenValue = root.querySelector('.pf-when-v');
-  const none = root.querySelector('.pf-none');
-  let sheet = null;
-  function counts() {
+  function syncUrl() {
+    const url = new URL(location.href);
+    if (formats.length) url.searchParams.set('filter', formats.join(',')); else url.searchParams.delete('filter');
+    if (when === (data.defaultWhen || 'all')) url.searchParams.delete('when'); else url.searchParams.set('when', when);
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }
+  function inFormats(p) {
+    if (!formats.length) return true;
+    return formats.some(slug => filterBySlug.get(slug).ids.includes(p.slug));
+  }
+  function applyFilter() {
+    items = data.projects.filter(p => inFormats(p) && (!data.dates || When.matches(p, when)));
+    visible = batchSize;
+    if (fmtValue) fmtValue.textContent = formats.length ? formats.map(s => filterBySlug.get(s).label).join(', ') : (data.filterLabel || 'Выбери формат');
+    if (fmtValue) root.querySelector('.pf-fmt').classList.toggle('is-set', formats.length > 0);
+    if (whenValue) whenValue.textContent = When.label(when);
+    none.hidden = Boolean(items.length) || !data.projects.length;
+    updateColumns(true);
+  }
+
+  // ───────── Шторка (формат и даты): снизу на телефоне, окно на компьютере ─────────
+  let sheet = null, sheetKind = '';
+  function dayCounts() {
     const c = {};
     for (const p of data.projects) {
-      if (!p.date && !p.end_date) continue;
+      if (!inFormats(p) || (!p.date && !p.end_date)) continue;
       const d0 = p.date || p.end_date, d1 = p.end_date || p.date;
       for (const d of When.days(28)) if (d.iso >= d0 && d.iso <= d1) c[d.iso] = (c[d.iso] || 0) + 1;
     }
     return c;
   }
-  function buildSheet() {
-    const c = counts();
-    sheet = document.createElement('div');
-    sheet.className = 'pf-sheet';
-    sheet.id = 'pf-sheet';
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-modal', 'true');
-    sheet.setAttribute('aria-label', 'Когда');
-    sheet.innerHTML = `<div class="pf-sheet-in"><div class="pf-sheet-head"><span>Когда</span><button type="button" data-sheet-close aria-label="Закрыть">×</button></div>
+  function sheetBody(kind) {
+    if (kind === 'fmt') {
+      const count = slug => data.projects.filter(p => filterBySlug.get(slug).ids.includes(p.slug) && (!data.dates || When.matches(p, when))).length;
+      return `<div class="pf-sheet-head"><span>Формат</span><button type="button" data-sheet-close aria-label="Закрыть">×</button></div>
+        <ul class="pf-fmts">${data.filters.map(f => `<li><button type="button" data-fmt="${escapeHtml(f.slug)}" aria-pressed="${formats.includes(f.slug)}">${f.icon ? `<img src="${escapeHtml(f.icon)}" alt="" width="24" height="24">` : '<span class="pf-noico"></span>'}<span class="l">${escapeHtml(f.label)}</span><span class="n">${count(f.slug) || ''}</span></button></li>`).join('')}</ul>
+        <div class="pf-sheet-foot"><button type="button" class="ghost" data-fmt-clear>Сбросить</button><button type="button" data-sheet-close>Показать${items.length ? ` · ${items.length}` : ''}</button></div>`;
+    }
+    const c = dayCounts();
+    return `<div class="pf-sheet-head"><span>Когда</span><button type="button" data-sheet-close aria-label="Закрыть">×</button></div>
       <ul class="pf-presets">${When.PRESETS.map(([k, l]) => `<li><button type="button" data-when="${k}" aria-pressed="${when === k}">${l}</button></li>`).join('')}</ul>
       <p class="pf-sheet-sub">Или выбери день</p>
-      <div class="pf-days">${When.days(28).map(d => `<button type="button" data-when="${d.iso}" aria-pressed="${when === d.iso}" class="${c[d.iso] ? 'has' : 'no'}${d.weekend ? ' we' : ''}"><span class="wd">${d.wd}</span><span class="dn">${d.day}</span><span class="mo">${d.first ? d.mon : ''}</span><i aria-hidden="true"></i></button>`).join('')}</div></div>`;
-    document.body.append(sheet);
-    sheet.addEventListener('click', event => {
-      if (event.target === sheet || event.target.closest('[data-sheet-close]')) return closeSheet();
-      const b = event.target.closest('[data-when]');
-      if (b) { setWhen(b.dataset.when); closeSheet(); }
-    });
+      <div class="pf-days">${When.days(28).map(d => `<button type="button" data-when="${d.iso}" aria-pressed="${when === d.iso}" class="${c[d.iso] ? 'has' : 'no'}${d.weekend ? ' we' : ''}"><span class="wd">${d.wd}</span><span class="dn">${d.day}</span><span class="mo">${d.first ? d.mon : ''}</span><i aria-hidden="true"></i></button>`).join('')}</div>`;
   }
-  function openSheet() {
-    if (!sheet) buildSheet();
-    sheet.querySelectorAll('[data-when]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.when === when)));
+  function openSheet(kind) {
+    if (!sheet) {
+      sheet = document.createElement('div');
+      sheet.className = 'pf-sheet';
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      sheet.innerHTML = '<div class="pf-sheet-in"></div>';
+      document.body.append(sheet);
+      sheet.addEventListener('click', sheetClick);
+    }
+    sheetKind = kind;
+    sheet.setAttribute('aria-label', kind === 'fmt' ? 'Формат' : 'Когда');
+    sheet.firstChild.innerHTML = sheetBody(kind);
     sheet.classList.add('open');
     document.documentElement.classList.add('pf-sheet-open');
-    const cur = sheet.querySelector('[aria-pressed="true"]') || sheet.querySelector('[data-when]');
-    cur.focus({preventScroll: true});
-    cur.scrollIntoView({block: 'nearest', inline: 'center'});
+    const cur = sheet.querySelector('[aria-pressed="true"]') || sheet.querySelector('[data-fmt],[data-when]');
+    if (cur) { cur.focus({preventScroll: true}); cur.scrollIntoView({block: 'nearest', inline: 'center'}); }
   }
   function closeSheet() {
     if (!sheet || !sheet.classList.contains('open')) return;
     sheet.classList.remove('open');
     document.documentElement.classList.remove('pf-sheet-open');
-    root.querySelector('.pf-when')?.focus({preventScroll: true});
+    root.querySelector(sheetKind === 'fmt' ? '.pf-fmt' : '.pf-when')?.focus({preventScroll: true});
   }
-  function setWhen(key) {
-    when = key;
-    const url = new URL(location.href);
-    if (key === (data.defaultWhen || 'all')) url.searchParams.delete('when'); else url.searchParams.set('when', key);
-    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
-    applyFilter();
+  function sheetClick(event) {
+    if (event.target === sheet || event.target.closest('[data-sheet-close]')) return closeSheet();
+    const f = event.target.closest('[data-fmt]');
+    if (f) {
+      const slug = f.dataset.fmt;
+      formats = formats.includes(slug) ? formats.filter(s => s !== slug) : [...formats, slug];
+      syncUrl(); applyFilter();
+      const keep = slug;
+      sheet.firstChild.innerHTML = sheetBody('fmt');
+      sheet.querySelector(`[data-fmt="${CSS.escape(keep)}"]`)?.focus({preventScroll: true});
+      return;
+    }
+    if (event.target.closest('[data-fmt-clear]')) { formats = []; syncUrl(); applyFilter(); sheet.firstChild.innerHTML = sheetBody('fmt'); return; }
+    const w = event.target.closest('[data-when]');
+    if (w) { when = w.dataset.when; syncUrl(); applyFilter(); closeSheet(); }
   }
   const sheetKeys = event => { if (event.key === 'Escape') closeSheet(); };
   document.addEventListener('keydown', sheetKeys);
-  function applyFilter() {
-    items = selected ? selected.ids.map(slug => itemsBySlug.get(slug)).filter(Boolean) : data.projects;
-    if (data.dates) {
-      items = items.filter(p => When.matches(p, when));
-      whenValue.textContent = When.label(when);
-      none.hidden = Boolean(items.length) || !data.projects.length;
-    }
-    visible = batchSize;
-    for (const link of filterLinks) {
-      const url = new URL(location.href);
-      if (link.dataset.pfFilter) url.searchParams.set('filter', link.dataset.pfFilter);
-      else url.searchParams.delete('filter');
-      link.href = url.pathname + url.search + url.hash;
-      if (link.dataset.pfFilter === (selected?.slug || '')) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    }
-    updateColumns(true);
-  }
-  function showFilters(open) {
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('span').textContent = open ? '−' : '+';
-  }
+
   function openTile(tile) {
     if (tile && !isEventOpen()) openEvent(tile, itemsBySlug.get(tile.dataset.slug), root);
   }
@@ -169,30 +164,14 @@ export function mountGrid(root, data) {
   }
   function click(event) {
     const card = event.target.closest('.pf-tile .pf-link');
-    if (card) { openTile(card.closest('.pf-tile')); return; }
-    const link = event.target.closest('[data-pf-filter]');
-    if (link && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      const next = data.filters.find(f => f.slug === link.dataset.pfFilter) || null;
-      if (next !== selected) {
-        selected = next;
-        history.pushState(null, '', link.href);
-        applyFilter();
-      }
-      showFilters(false);
-    } else if (event.target.closest('.pf-when')) {
-      openSheet();
-    } else if (event.target.closest('.pf-none [data-when]')) {
-      setWhen('all');
-    } else if (event.target.closest('.pf-toggle')) {
-      showFilters(toggle.getAttribute('aria-expanded') !== 'true');
-    } else if (event.target.closest('.pf-pager button')) {
-      visible += batchSize;
-      updateColumns();
-    }
+    if (card) return openTile(card.closest('.pf-tile'));
+    if (event.target.closest('.pf-fmt')) return openSheet('fmt');
+    if (event.target.closest('.pf-when')) return openSheet('when');
+    if (event.target.closest('[data-reset]')) { formats = []; when = 'all'; syncUrl(); return applyFilter(); }
+    if (event.target.closest('.pf-pager button')) { visible += batchSize; updateColumns(); }
   }
   const resize = () => { if (!isEventOpen()) updateColumns(); };
-  const historyChange = () => {selected = getFilter(); applyFilter(); showFilters(false);};
+  const historyChange = () => { formats = readFormats(); when = data.dates ? getWhen() : 'all'; applyFilter(); };
   applyFilter();
   root.addEventListener('click', click);
   root.addEventListener('keydown', keydown);
@@ -202,8 +181,8 @@ export function mountGrid(root, data) {
   addEventListener('popstate', historyChange);
   return () => {
     root.removeEventListener('click', click);
+    document.removeEventListener('keydown', sheetKeys);
     removeEventListener('resize', resize);
     removeEventListener('popstate', historyChange);
-    videoObserver.disconnect();
   };
 }

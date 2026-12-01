@@ -40,7 +40,7 @@ async function load() {
   return {
     statement,
     all: 'Всё сразу',
-    filterLabel: 'Чего хочется',
+    filterLabel: 'Выбери формат',
     dates: true,
     defaultWhen: 'week',
     filters: rubrics.map(r => ({label: r.label, slug: r.id, icon: ICONS.includes(r.id) ? `/assets/site/icons/${r.id}.svg` : '', ids: projects.filter(p => p.rubrics.includes(r.id)).map(p => p.slug)})),
