@@ -202,7 +202,7 @@ html.pf-sheet-open { overflow: hidden; }
 /* Новый блок выбора: «Выбери формат →» и календарь */
 .pf-filters, .pf-whenbar { display: none !important; }
 .pf-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 30px; }
-.pf-pick button { display: inline-flex !important; align-items: center; gap: 10px; padding: 4px 0 !important; color: #000; text-align: left; }
+.pf-pick-row button { display: inline-flex !important; align-items: center; gap: 10px; padding: 4px 0 !important; color: #000; text-align: left; }
 .pf-fmt { font: 500 26px/1.15 var(--serif) !important; }
 .pf-fmt .pf-arrow { font: 400 22px/1 var(--sans); transition: transform .2s ease; }
 .pf-fmt:hover .pf-arrow { transform: translateX(4px); }
@@ -230,3 +230,33 @@ html.pf-sheet-open { overflow: hidden; }
 .pf-sheet-foot { display: flex; gap: 10px; margin-top: 16px; }
 .pf-sheet-foot button { flex: 1; padding: 14px 10px; border: 1px solid #000; background: #000; color: #fff; text-transform: uppercase; letter-spacing: .03em; font: 400 14px/1.2 var(--sans); cursor: pointer; }
 .pf-sheet-foot .ghost { background: #fff; color: #000; }
+
+/* Форматы сразу на виду, даты выпадают под кнопкой */
+.pf-pick { display: block !important; margin-top: 30px; width: 100%; }
+@media (min-width: 1024px) { .pf-pick { margin-top: 0; width: 470px; flex: none; } }
+.pf-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pf-fmt-title { font: 500 26px/1.15 var(--serif); }
+.pf-when[aria-expanded="true"] .pf-caret { display: inline-block; transform: rotate(180deg); }
+.pf-whenpanel { margin-top: 12px; padding: 4px 0 14px; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.pf-whenpanel .pf-presets button { font-size: 21px; padding: 9px 0; }
+.pf-whenpanel .pf-days { margin: 0; padding: 0 0 4px; }
+@media (min-width: 640px) { .pf-whenpanel .pf-days { flex-wrap: wrap; } .pf-whenpanel .pf-days button { width: calc((100% - 36px) / 7); } }
+.pf-fmtlist { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; }
+.pf-fmtlist button { display: inline-flex !important; align-items: center; gap: 8px; padding: 3px 0 !important; font: 500 20px/1.2 var(--serif); color: #000; }
+.pf-fmtlist img { width: 22px; height: 22px; flex: none; }
+.pf-fmtlist button:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.pf-fmtlist button[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.pf-fmtlist button[aria-pressed="true"]::after { content: '×'; font: 400 15px/1 var(--sans); margin-left: 2px; }
+@media (max-width: 639px) {
+  .pf-fmt-title { font-size: 22px; }
+  .pf-fmtlist { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px -20px 0; padding: 0 20px 4px; }
+  .pf-fmtlist li { flex: none; }
+  .pf-fmtlist button { padding: 7px 12px !important; border: 1px solid #000 !important; font-size: 18px; white-space: nowrap; }
+  .pf-fmtlist button[aria-pressed="true"] { background: #000; color: #fff; }
+  .pf-fmtlist button[aria-pressed="true"] img { filter: invert(1); }
+  .pf-fmtlist button[aria-pressed="true"] span { text-decoration: none; }
+}
+
+.pf .pf-whenpanel .pf-days button { display: grid; padding: 8px 0 12px; border: 1px solid #000; }
+.pf .pf-whenpanel .pf-days .no { border-color: #d5d5d5; }
+.pf .pf-whenpanel .pf-presets button { border-bottom: 1px solid #e5e5e5; }

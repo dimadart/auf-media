@@ -43,8 +43,12 @@ export function mountGrid(root, data) {
   let when = data.dates ? getWhen() : 'all';
   root.classList.add('pf');
   const pickers = (data.filters.length || data.dates) ? `<div class="pf-pick">
-      ${data.filters.length ? `<button class="pf-fmt" type="button" aria-haspopup="dialog"><span class="pf-fmt-v"></span><span class="pf-arrow" aria-hidden="true">→</span></button>` : ''}
-      ${data.dates ? `<button class="pf-when" type="button" aria-haspopup="dialog"><img src="/assets/site/icons/calendar.svg" alt="" width="20" height="20"><span class="pf-when-v"></span><span class="pf-caret" aria-hidden="true">▾</span></button>` : ''}
+      <div class="pf-pick-row">
+        ${data.filters.length ? `<span class="pf-fmt-title">${escapeHtml(data.filterLabel || 'Выбери формат')}</span>` : ''}
+        ${data.dates ? `<button class="pf-when" type="button" aria-expanded="false" aria-controls="pf-whenpanel"><img src="/assets/site/icons/calendar.svg" alt="" width="20" height="20"><span class="pf-when-v"></span><span class="pf-caret" aria-hidden="true">▾</span></button>` : ''}
+      </div>
+      ${data.dates ? `<div class="pf-whenpanel" id="pf-whenpanel" hidden></div>` : ''}
+      ${data.filters.length ? `<ul class="pf-fmtlist">${data.filters.map(f => `<li><button type="button" data-fmt="${escapeHtml(f.slug)}" aria-pressed="false">${f.icon ? `<img src="${escapeHtml(f.icon)}" alt="" width="22" height="22">` : ''}<span>${escapeHtml(f.label)}</span></button></li>`).join('')}</ul>` : ''}
     </div>` : '';
   root.innerHTML = `<div class="pf-intro"><div class="pf-statement"><p><span>${escapeHtml(data.statement)}</span></p>${data.note ? `<p class="pf-note">${escapeHtml(data.note)}</p>` : ''}</div>${pickers}</div>
     <div class="pf-stage"><div class="pf-columns"></div><div class="pf-none" hidden><p>Под этот выбор пока ничего нет.</p><button type="button" data-reset>Показать всё</button></div>${data.projects.length ? '' : `<p class="pf-empty">${escapeHtml(data.empty || 'Пока пусто.')}</p>`}</div>
@@ -81,8 +85,7 @@ export function mountGrid(root, data) {
   function applyFilter() {
     items = data.projects.filter(p => inFormats(p) && (!data.dates || When.matches(p, when)));
     visible = batchSize;
-    if (fmtValue) fmtValue.textContent = formats.length ? formats.map(s => filterBySlug.get(s).label).join(', ') : (data.filterLabel || 'Выбери формат');
-    if (fmtValue) root.querySelector('.pf-fmt').classList.toggle('is-set', formats.length > 0);
+    root.querySelectorAll('.pf-fmtlist [data-fmt]').forEach(b => b.setAttribute('aria-pressed', String(formats.includes(b.dataset.fmt))));
     if (whenValue) whenValue.textContent = When.label(when);
     none.hidden = Boolean(items.length) || !data.projects.length;
     updateColumns(true);
@@ -152,7 +155,20 @@ export function mountGrid(root, data) {
     const w = event.target.closest('[data-when]');
     if (w) { when = w.dataset.when; syncUrl(); applyFilter(); closeSheet(); }
   }
-  const sheetKeys = event => { if (event.key === 'Escape') closeSheet(); };
+  // Даты выпадают прямо под кнопкой.
+  const panel = root.querySelector('.pf-whenpanel');
+  const whenButton = root.querySelector('.pf-when');
+  const panelOpen = () => panel && !panel.hidden;
+  function renderPanel() { panel.innerHTML = sheetBody('when').replace(/<div class="pf-sheet-head">[\s\S]*?<\/div>/, ''); }
+  function togglePanel(force) {
+    if (!panel) return;
+    const open = force === undefined ? panel.hidden : force;
+    if (open) renderPanel();
+    panel.hidden = !open;
+    whenButton.setAttribute('aria-expanded', String(open));
+    if (open) panel.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'nearest', inline: 'center'});
+  }
+  const sheetKeys = event => { if (event.key === 'Escape') { closeSheet(); if (panelOpen()) { togglePanel(false); whenButton.focus(); } } };
   document.addEventListener('keydown', sheetKeys);
 
   function openTile(tile) {
@@ -165,8 +181,11 @@ export function mountGrid(root, data) {
   function click(event) {
     const card = event.target.closest('.pf-tile .pf-link');
     if (card) return openTile(card.closest('.pf-tile'));
-    if (event.target.closest('.pf-fmt')) return openSheet('fmt');
-    if (event.target.closest('.pf-when')) return openSheet('when');
+    const fmt = event.target.closest('.pf-fmtlist [data-fmt]');
+    if (fmt) { const slug = fmt.dataset.fmt; formats = formats.includes(slug) ? formats.filter(s => s !== slug) : [...formats, slug]; syncUrl(); applyFilter(); if (panelOpen()) renderPanel(); return; }
+    if (event.target.closest('.pf-when')) return togglePanel();
+    const w = event.target.closest('.pf-whenpanel [data-when]');
+    if (w) { when = w.dataset.when; syncUrl(); applyFilter(); return togglePanel(false); }
     if (event.target.closest('[data-reset]')) { formats = []; when = 'all'; syncUrl(); return applyFilter(); }
     if (event.target.closest('.pf-pager button')) { visible += batchSize; updateColumns(); }
   }
