@@ -126,13 +126,11 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
   var API = 'https://osglfybsbugwmhadlpvm.supabase.co', KEY = 'sb_publishable_L_cFIJO80f2XDw8Vr70Xeg_JokEtun8';
   var sb = supabase.createClient(API, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   var RANK = { owner: 5, chief: 4, editor: 3, reporter: 2 };
-  var TABS = [['events', 'Афиша'], ['rubrics', 'Рубрики'], ['news', 'Новости'], ['whispers', 'Подслушано']];
-  var WREASONS = ['Можно узнать человека', 'Оскорбления или травля', 'Не история, а реклама или спам', 'Неправда или опасный совет', 'Слишком тяжёлая тема', 'Повтор'];
-  var WTABS = [['review', 'На проверке'], ['pending', 'В Изнанке'], ['published', 'В ленте'], ['rejected', 'Отклонённые']];
+  var TABS = [['events', 'Афиша'], ['rubrics', 'Рубрики']];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var gate = $('gate'), app = $('app'), main = $('main'), dlg = $('dlg'), dlgbody = $('dlgbody');
-  var S = { me: null, tab: 'events', evWhen: 'up', wsTab: 'review', events: null, rubrics: null, news: null, whispers: null, edit: 0 };
+  var S = { me: null, tab: 'events', evWhen: 'up', events: null, rubrics: null };
   try { S.tab = localStorage.getItem('aufnyc-admin-tab') || 'events'; } catch (e) {}
   if (!TABS.some(function (t) { return t[0] === S.tab; })) S.tab = 'events';
 
@@ -215,15 +213,13 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
         if (r[0].error) throw r[0].error; if (r[1].error) throw r[1].error;
         S.events = r[0].data; S.rubrics = r[1].data;
       }
-      if (what === 'news') { var n = await sb.from('news').select('*').order('created_at', { ascending: false }).limit(500); if (n.error) throw n.error; S.news = n.data; }
-      if (what === 'whispers') { var w = await sb.from('whispers').select('id,rubric,body,status,flags,up,down,reports,reason,created_at,published_at').order('created_at', { ascending: false }).limit(500); if (w.error) throw w.error; S.whispers = w.data; }
       S.err = '';
     } catch (e) { S.err = 'Не загрузилось: ' + why(e); }
     render();
   }
 
   function render() {
-    var counts = { whispers: (S.whispers || []).filter(function (w) { return w.status === 'review'; }).length };
+    var counts = {};
     $('tabs').innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + (counts[t[0]] ? '<b>' + counts[t[0]] + '</b>' : '') + '</button>'; }).join('');
     main.innerHTML = (S.err ? '<p class="empty">' + esc(S.err) + '</p>' : '') + (VIEW[S.tab] ? VIEW[S.tab]() : '');
   }
@@ -358,77 +354,6 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
     if (res.some(function (x) { return x.error; })) { toast('Порядок не сохранился'); load('rubrics'); }
   }
 
-  // ───────── Новости ─────────
-  VIEW.news = function () {
-    if (!S.news) return '<p class="empty">Загружаем…</p>';
-    var h = '<div class="bar"><span class="grow"></span><button type="button" class="btn" data-act="news-new">+ Новость</button></div>';
-    if (!S.news.length) return h + '<p class="empty">Новостей пока нет.</p>';
-    return h + '<div class="list">' + S.news.map(function (n) {
-      return '<button type="button" class="row" data-news="' + esc(n.id) + '">' + pic(n.image, 'Новость') + '<span class="tx"><span class="t">' + esc(n.title) + (n.published ? '<span class="pill on">на сайте</span>' : '<span class="pill">черновик</span>') + '</span><span class="m">' + esc(human(n.published_at || n.created_at)) + (n.lead ? ' · ' + esc(n.lead.slice(0, 80)) : '') + '</span></span></button>';
-    }).join('') + '</div>';
-  };
-  function openNews(id) {
-    var isNew = !id, n = isNew ? {} : S.news.filter(function (x) { return x.id === id; })[0];
-    if (!n) return;
-    dlgbody.innerHTML = '<h2>' + (isNew ? 'Добавить новость' : 'Новость') + '</h2><form id="form" novalidate><div class="grid">'
-      + field('title', 'Заголовок', n.title, { full: true, max: 200 })
-      + field('lead', 'Подзаголовок, одна фраза', n.lead, { full: true, area: true, rows: 2, max: 400, hint: 'Видна в карточке на странице новостей.' })
-      + imageField(n.image || '')
-      + field('body', 'Текст', n.body, { full: true, area: true, rows: 9, max: 20000, hint: 'Абзацы разделяйте пустой строкой.' })
-      + field('link', 'Ссылка на источник', n.link, { type: 'url', full: true, ph: 'https://…' })
-      + '<label class="check full"><input type="checkbox" name="published"' + (n.published ? ' checked' : '') + '> Показывать на сайте</label>'
-      + '</div><div class="acts"><span>' + (isNew ? '' : '<button type="button" class="btn danger" data-act="news-del">Удалить</button>') + '</span><span><button type="button" class="btn ghost" data-act="close">Отмена</button><button type="submit" class="btn">Сохранить</button></span></div></form>';
-    dlg.showModal();
-    var form = $('form'); bindImage(form, 'news');
-    form.onsubmit = async function (e) {
-      e.preventDefault();
-      var row = { title: form.title.value.trim(), lead: form.lead.value.trim(), body: form.body.value.trim(), image: form.image.value.trim(), link: form.link.value.trim(), published: form.published.checked };
-      if (!row.title) { form.title.focus(); return toast('Нужен заголовок'); }
-      if (row.image && !/^(https:\/\/|\/assets\/)/.test(row.image)) return toast('Картинка: нужна ссылка https:// или загрузите фото');
-      if (row.link && !/^https?:\/\//.test(row.link)) return toast('Ссылка должна начинаться с https://');
-      if (row.published && !n.published_at) row.published_at = new Date().toISOString();
-      var x = isNew ? await sb.from('news').insert(row) : await sb.from('news').update(row).eq('id', n.id);
-      if (x.error) return toast('Не сохранено: ' + why(x.error));
-      dlg.close(); toast(row.published ? 'Опубликовано' : 'Сохранено как черновик'); load('news');
-    };
-    var del = dlg.querySelector('[data-act="news-del"]');
-    if (del) del.onclick = async function () {
-      if (!confirm('Удалить новость «' + n.title + '»? Отменить нельзя.')) return;
-      var x = await sb.from('news').delete().eq('id', n.id);
-      if (x.error) return toast('Не удалено: ' + why(x.error));
-      dlg.close(); toast('Удалено'); load('news');
-    };
-  }
-
-  // ───────── Подслушано ─────────
-  VIEW.whispers = function () {
-    if (!S.whispers) return '<p class="empty">Загружаем…</p>';
-    var cnt = {}; S.whispers.forEach(function (w) { var k = w.status === 'removed' ? 'rejected' : w.status; cnt[k] = (cnt[k] || 0) + 1; });
-    var list = S.whispers.filter(function (w) { return (w.status === 'removed' ? 'rejected' : w.status) === S.wsTab; });
-    var h = '<div class="bar"><div class="seg">' + WTABS.map(function (t) { return '<button type="button" data-wtab="' + t[0] + '" aria-pressed="' + (S.wsTab === t[0]) + '">' + t[1] + (cnt[t[0]] ? ' · ' + cnt[t[0]] : '') + '</button>'; }).join('') + '</div></div>';
-    if (!list.length) return h + '<p class="empty">' + { review: 'Проверять нечего. Истории приходят сюда, когда набирают 10 голосов «за» в Изнанке или 3 жалобы.', pending: 'В Изнанке пусто.', published: 'В ленте пока ничего нет.', rejected: 'Отклонённых нет.' }[S.wsTab] + '</p>';
-    return h + '<div class="list">' + list.map(function (w) {
-      var flags = (w.flags || []).map(function (f) { return '<span class="flag">' + (f === 'help' ? 'тяжёлая тема' : f === 'reports' ? 'жалобы: ' + w.reports : esc(f)) + '</span>'; }).join('');
-      var body = S.edit === w.id ? '<textarea id="wsedit" maxlength="1200">' + esc(w.body) + '</textarea>' : '<p class="b">' + esc(w.body) + '</p>';
-      var acts = S.edit === w.id ? '<button type="button" class="btn" data-wsave="' + w.id + '">Сохранить текст</button><button type="button" class="btn ghost" data-wcancel>Отмена</button>'
-        : (w.status !== 'published' ? '<button type="button" class="btn" data-wpub="' + w.id + '">Опубликовать</button>' : '<button type="button" class="btn ghost" data-wremove="' + w.id + '">Снять с ленты</button>')
-          + (w.status === 'review' || w.status === 'pending' ? '<button type="button" class="btn ghost" data-wrej="' + w.id + '">Отклонить</button>' : '')
-          + '<button type="button" class="btn ghost" data-wedit="' + w.id + '">Править</button>';
-      return '<div class="ws"><span class="m">#' + w.id + ' · ' + esc(human(w.created_at)) + ' · за ' + w.up + ' / против ' + w.down + '</span>' + flags + body + (w.reason ? '<p class="note" style="margin:-6px 0 10px">Причина: ' + esc(w.reason) + '</p>' : '') + '<div class="a">' + acts + '</div></div>';
-    }).join('') + '</div><p class="note">Авторы анонимны. Причину отклонения автор видит у себя во вкладке «Мои истории».</p>';
-  };
-  async function wsSet(id, patch, ok) {
-    var x = await sb.from('whispers').update(Object.assign({ decided_by: S.me.id }, patch)).eq('id', id);
-    if (x.error) return toast('Не сохранено: ' + why(x.error));
-    var w = S.whispers.filter(function (y) { return y.id === id; })[0]; if (w) Object.assign(w, patch);
-    S.edit = 0; render(); toast(ok);
-  }
-  function pickReason(title, fn) {
-    dlgbody.innerHTML = '<h2>' + title + '</h2><div class="reasons">' + WREASONS.map(function (r) { return '<button type="button" class="btn ghost" data-reason="' + esc(r) + '">' + r + '</button>'; }).join('') + '</div><div class="acts"><span></span><span><button type="button" class="btn ghost" data-act="close">Отмена</button></span></div>';
-    dlg.showModal();
-    dlgbody.querySelectorAll('[data-reason]').forEach(function (b) { b.onclick = function () { dlg.close(); fn(b.dataset.reason); }; });
-  }
-
   // ───────── Пароль ─────────
   function openPassword() {
     dlgbody.innerHTML = '<h2>Пароль</h2><form id="form" novalidate><div class="grid">' + field('password', 'Новый пароль', '', { type: 'password', full: true, hint: 'Не короче 8 символов.' }) + field('again', 'Ещё раз', '', { type: 'password', full: true }) + '</div><div class="acts"><span></span><span><button type="button" class="btn ghost" data-act="close">Отмена</button><button type="submit" class="btn">Сохранить</button></span></div></form>';
@@ -446,7 +371,7 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
 
   // ───────── Клики ─────────
   document.addEventListener('click', async function (e) {
-    var t = e.target.closest('[data-tab],[data-act],[data-ev],[data-evwhen],[data-news],[data-up],[data-down],[data-rubdel],[data-wtab],[data-wpub],[data-wrej],[data-wremove],[data-wedit],[data-wsave],[data-wcancel]');
+    var t = e.target.closest('[data-tab],[data-act],[data-ev],[data-evwhen],[data-up],[data-down],[data-rubdel]');
     if (!t) return;
     var a = t.dataset.act;
     if (t.dataset.tab) { S.tab = t.dataset.tab; S.err = ''; try { localStorage.setItem('aufnyc-admin-tab', S.tab); } catch (x) {} render(); return load(S.tab); }
@@ -454,10 +379,8 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
     if (a === 'password') return openPassword();
     if (a === 'close') return dlg.close();
     if (a === 'ev-new') return openEvent(null);
-    if (a === 'news-new') return openNews(null);
     if (t.dataset.ev) return openEvent(t.dataset.ev);
     if (t.dataset.evwhen) { S.evWhen = t.dataset.evwhen; return render(); }
-    if (t.dataset.news) return openNews(t.dataset.news);
     if (t.dataset.up) return rubMove(+t.dataset.up, -1);
     if (t.dataset.down) return rubMove(+t.dataset.down, 1);
     if (t.dataset.rubdel) {
@@ -467,15 +390,6 @@ label.f small{display:block;margin-top:4px;text-transform:none;letter-spacing:0;
       if (x.error) return toast('Не удалено: ' + why(x.error));
       S.rubrics = S.rubrics.filter(function (y) { return y.id !== r.id; }); render(); return toast('Рубрика удалена');
     }
-    if (t.dataset.wtab) { S.wsTab = t.dataset.wtab; S.edit = 0; return render(); }
-    var id = +(t.dataset.wpub || t.dataset.wrej || t.dataset.wremove || t.dataset.wedit || t.dataset.wsave || 0);
-    var now = new Date().toISOString();
-    if (t.dataset.wpub) return wsSet(id, { status: 'published', published_at: now, reviewed_at: now, reason: '', flags: [] }, 'Опубликовано в ленте');
-    if (t.dataset.wrej) return pickReason('Почему отклоняем?', function (why2) { wsSet(id, { status: 'rejected', reason: why2, reviewed_at: now }, 'Отклонено'); });
-    if (t.dataset.wremove) return pickReason('Почему снимаем с ленты?', function (why2) { wsSet(id, { status: 'removed', reason: why2 }, 'Снято с ленты'); });
-    if (t.dataset.wedit) { S.edit = id; render(); var ta = $('wsedit'); if (ta) ta.focus(); return; }
-    if ('wcancel' in t.dataset) { S.edit = 0; return render(); }
-    if (t.dataset.wsave) { var v = $('wsedit').value.trim(); if (v.length < 40 || v.length > 1200) return toast('Нужно от 40 до 1200 знаков'); return wsSet(id, { body: v }, 'Текст сохранён'); }
   });
   main.addEventListener('focusout', function (e) { if (e.target.dataset && e.target.dataset.rub) rubSave(e.target.dataset.rub, e.target.value); });
   main.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.rub) { e.preventDefault(); e.target.blur(); } });
