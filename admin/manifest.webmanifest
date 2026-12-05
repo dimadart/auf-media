@@ -1,7 +1,7 @@
 {
   "name": "AUF NYC — админка",
   "short_name": "AUF NYC",
-  "description": "Афиша, рубрики, новости и Подслушано",
+  "description": "Афиша и рубрики",
   "id": "/admin/",
   "start_url": "/admin/",
   "scope": "/admin/",
