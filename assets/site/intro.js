@@ -1,4 +1,6 @@
-const LINKS = [['afisha', 'Афиша', '/'], ['news', 'Новости', '/news/'], ['podslushano', 'Подслушано', '/podslushano/']]
+// Пока на сайте только афиша: меню скрыто, лого по центру.
+// Чтобы вернуть разделы, верни их в список, например ['news', 'Новости', '/news/'].
+const LINKS = []
 export function mountIntro(root, page = 'afisha') {
   const home = '/'
   const links = LINKS.map(([key, title, url]) =>
@@ -8,6 +10,7 @@ export function mountIntro(root, page = 'afisha') {
   const menuName = 'Главное меню'
   const languages = ''
 
+  if (!LINKS.length) return mountLogo(root, home)
   root.innerHTML = `<header class="wz-header"><div class="wz-head-row">
     <a class="wz-brand" href="${home}" aria-label="AUF NYC — на главную"><img class="wz-wolf" src="/assets/site/wolf.svg" alt="" width="851" height="715"><span class="wz-word">AUF <i>NYC</i></span></a>
     <nav class="wz-wide-nav" aria-label="${menuName}"><ul>${links}</ul></nav>
@@ -86,6 +89,36 @@ export function mountIntro(root, page = 'afisha') {
     nav.removeEventListener('click', navClick)
     document.removeEventListener('keydown', keyboard)
     desktop.removeEventListener('change', onBreakpoint)
+    window.removeEventListener('scroll', scroll)
+  }
+}
+
+// Шапка без меню: только лого по центру, прячется при прокрутке вниз.
+function mountLogo(root, home) {
+  root.innerHTML = `<header class="wz-header wz-header--logo"><div class="wz-head-row">
+    <a class="wz-brand" href="${home}" aria-label="AUF NYC — на главную"><img class="wz-wolf" src="/assets/site/wolf.svg" alt="" width="851" height="715"><span class="wz-word">AUF <i>NYC</i></span></a>
+  </div></header>`
+  const header = root.querySelector('.wz-header')
+  let previousY = Math.max(0, window.scrollY)
+  let tid = 0
+  function scroll() {
+    if (tid) return
+    tid = requestAnimationFrame(() => {
+      tid = 0
+      const y = Math.max(0, window.scrollY)
+      if (y !== previousY) {
+        header.classList.toggle('is-hidden', y > 100 && y > previousY)
+        header.classList.toggle('has-rule', y > 100)
+        previousY = y
+      }
+    })
+  }
+  const reveal = () => header.classList.remove('is-hidden')
+  header.addEventListener('focusin', reveal)
+  window.addEventListener('scroll', scroll, {passive:true})
+  return () => {
+    cancelAnimationFrame(tid)
+    header.removeEventListener('focusin', reveal)
     window.removeEventListener('scroll', scroll)
   }
 }
