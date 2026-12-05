@@ -132,3 +132,6 @@ html.wz-menu-open { overflow: hidden; }
 .wz-brand { display: flex; align-items: center; gap: 12px; }
 .wz-brand .wz-wolf { display: block; width: 54px; height: auto; flex: none; }
 @media (min-width: 1024px) { .wz-brand .wz-wolf { width: 80px; } .wz-brand { gap: 16px; } }
+
+/* Шапка без меню: лого по центру */
+.wz-header--logo .wz-head-row { justify-content: center; }
